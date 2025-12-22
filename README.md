@@ -136,11 +136,6 @@ alias create='cd /opt && rm -rf site-admin && git clone -b beta git@github.com:/
 
     delgroup shadow
 
-### Deleting Pwika Websites
-
-[manual instructions](https://github.com/pwikapanel/knowledge/blob/master/delete-user.md)
-
----
 ### 1. Delete the DNS Records
 
 This cannot be handled by a script.
@@ -153,13 +148,14 @@ Configure the [DNS records][ld] at [Linode][lds]
 ---
 ### 2. Create a Delete List
 
+On the destination server:
+
 ```
 cd /opt
 vi delete.txt
 ```
 The format is:
 ```
-i
 url:sync ID:home folder
 ```
 - use multiple lines for multiple sites
@@ -169,25 +165,11 @@ This is a good time to make a backup of the server at [Linode][lds].
 ---
 ### 3. Delete the Accounts
 
-On the destination server:
-
 ```
-cd /opt
-rm -rf site-admin
-git clone -b beta ssh://git@github.com/pwikapanel/site-admin.git
-chmod 777 site-admin/*.sh
 source /opt/site-admin/delete.sh
 ```
 
 ---
-### 5. Update Spreadsheets
-
-Update the client spreadsheet.
-
-Use **cmd-shift-X** to strike-through deleted sights, and change the text color to the gray over the red square.
-
----
-
 
 ---
 
