@@ -179,7 +179,8 @@ while IFS= read -r line; do
 #   www.example.pwika.site x   example PASSWORD  example PASSWORD  Jane Doe  jane@example.com Europe/Paris
 
 if [[ "$sync_src" == "/opt/x" || "$sync_src" == "/opt/" ]]; then
-  sync_src="/opt/SYNCFR"
+  printf "  SYNC source not defined — account creation canceled\n\n"
+  return 1
 fi
 
 if [[ $folder == "x" ]]; then
