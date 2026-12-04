@@ -1,12 +1,17 @@
 
 #————————————————————————————————————————
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'localhost'
-EMAIL_PORT = 25
-EMAIL_HOST_USER = ''
-EMAIL_HOST_PASSWORD = ''
-EMAIL_USE_TLS = False
+# Django 6.1 replaced the EMAIL_* settings with MAILERS, and its startproject
+# template defines MAILERS (console backend), so this replaces it: send via
+# the local mail server. Older Djangos ignore MAILERS, and their defaults are
+# already smtp on localhost:25.
+
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {'host': 'localhost', 'port': 25},
+    },
+}
 
 import os
 TEMPLATES[0]['DIRS']  =  [os.path.join(BASE_DIR, 'templates')]
@@ -17,7 +22,7 @@ MIDDLEWARE.insert(0, 'django.middleware.locale.LocaleMiddleware')
 
 DATABASES = { 
     'default': {
-        'ENGINE'  : 'django.db.backends.postgresql_psycopg2',
+        'ENGINE'  : 'django.db.backends.postgresql',
         'NAME'    : 'django_proj*db',
         'USER'    : 'django_proj*user',
         'PASSWORD': 'django_pw*',
