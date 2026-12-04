@@ -11,7 +11,7 @@
 
 These files are used to create and manage accounts on a fresh server or existing server.
 
-See [github.com/pwikapanel/server-config](https://github.com/pwikapanel/server-config) for server configuration.
+See [github.com/acswift/pwika-server](https://github.com/acswift/pwika-server) for server configuration.
 
 Initial notes:
 - an [Akamai](https://cloud.linode.com) **Nanode** can handle up to **10 accounts**
@@ -24,9 +24,9 @@ Initial notes:
 On the destination server:
 ```
 cd /opt
-rm -rf site-admin
-git clone ssh://git@github.com/pwikapanel/site-admin.git
-chmod 777 site-admin/*.sh
+rm -rf pwika-admin
+git clone git@github.com:acswift/pwika-admin.git
+chmod 777 pwika-admin/*.sh
 ```
 ---
 
@@ -112,16 +112,16 @@ Use multiple lines in create.txt to create multiple sites at the same time.
 ---
 #### Clone this repo & run installation script
 ```
-source /opt/site-admin/create.sh
+source /opt/pwika-admin/create.sh
 ```
 If this will be done regularly, you can add a shortcut to `.bashrc`:
 ```
 # master branch
-alias create='cd /opt && rm -rf site-admin && git clone git@github.com:/pwikapanel/site-admin.git && source /opt/site-admin/create.sh'
+alias create='cd /opt && rm -rf pwika-admin && git clone git@github.com:acswift/pwika-admin.git && source /opt/pwika-admin/create.sh'
 ```
 ```
 # beta branch
-alias create='cd /opt && rm -rf site-admin && git clone -b beta git@github.com:/pwikapanel/site-admin.git && source /opt/site-admin/create.sh'
+alias create='cd /opt && rm -rf pwika-admin && git clone -b beta git@github.com:acswift/pwika-admin.git && source /opt/pwika-admin/create.sh'
 ```
 ----
 
@@ -159,7 +159,7 @@ This is a good time to make a backup of the server at [Linode][https://cloud.lin
 ### 3. Delete the Accounts
 
 ```
-source /opt/site-admin/delete.sh
+source /opt/pwika-admin/delete.sh
 ```
 
 ---
@@ -174,11 +174,11 @@ Verify that `/opt/version.txt`
 
 Run the script:
 ```
-source site-admin/backup.sh
+source pwika-admin/backup.sh
 ```
 Shortcut for `.bashrc`:
 ```
-alias ,bu='source /opt/site-admin/backup.sh'
+alias ,bu='source /opt/pwika-admin/backup.sh'
 ```
 ---
 
