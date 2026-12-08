@@ -2,6 +2,12 @@
 # ln -s /etc/nginx/sites-available/folder* /etc/nginx/sites-enabled
 
 server {
+    # IPv4 only, on purpose — do not add `listen [::]:80`
+    # over IPv6, pwika sites hung on an Orange France mobile hotspot;
+    # leaving IPv6 out made browsers fall back to IPv4 and the problem
+    # went away. untested guess at the cause: a path-MTU black hole
+    # (ICMPv6 "packet too big" lost on the way back). if IPv6 is ever
+    # wanted, add MSS clamping in nftables and test on a mobile network
     listen 80;
 
     # must match domain name or IP address
