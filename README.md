@@ -1,8 +1,6 @@
 
 <!-- vim: set foldmethod=marker fmr=###,--- :-->
 
-*This repo contains sensitive information and must not be made public.*
-
 ![Pwika: SVG-based websites built in Adobe Illustrator][logo]
 
 [logo]: images/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
@@ -58,8 +56,8 @@ create.sh asks every one of the domain's nameservers and won't start until they 
 
 One line per site, the cells separated by tabs — copying cells from the clients sheet gives exactly that:
 ```text
-EN	en.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
-FR	fr.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
+EN	en.pwika.com	Claude	Rains	client@example.com	Europe/Paris
+FR	fr.pwika.com	Claude	Rains	client@example.com	Europe/Paris
 ```
 1. langue: `EN` or `FR`, for the default site and the email
 2. URL, without `https://`
