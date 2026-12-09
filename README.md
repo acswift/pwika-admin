@@ -337,6 +337,31 @@ Each Pwika account uses several user IDs and passwords:
 
 **Pwika Cloud ID & password**: configured by creation script but not used by server
 
+----
+#### How the ID Is Made from the URL
+
+The sync ID (Ubuntu user), the admin ID (Pwika Cloud user) and the Django project name are all the same ID, made from the site's URL:
+
+- **custom domain**: the name without `www.` or the TLD
+- **Pwika domain** (`pwika.com`, `pwika.site`, `svija.site`, `svija.live`, `svija.com`): the subdomain, with `pwika` in front if it is 3 characters or less
+- punctuation is removed, and letters are lowercased
+
+Edge cases:
+
+- two-part TLDs (`.co.uk`, `.com.au`…) count as the TLD
+- a subdomain of a custom domain is joined to the name: `shop.example.com` → `shopexample`
+- an ID that would start with a digit gets `pwika` in front (Linux usernames can't start with a digit)
+- an ID that already exists on the server stops the script — choose one by hand
+
+| URL | ID |
+|---|---|
+| victoriaskov.com | `victoriaskov` |
+| pwika.com | `pwika` |
+| en.pwika.com | `pwikaen` |
+| amen.svija.site | `amen` |
+| photo-club-de-bierne.svija.site | `photoclubdebierne` |
+| 2024design.svija.site | `pwika2024design` |
+
 ---
 
 </details>
