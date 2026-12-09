@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+
+<!-- styles are inline because Gmail drops most <style> blocks
+     colors: mediumvioletred and steelblue
+     placeholders in double braces are filled by ../send_signup.py -->
+
+<p style="font-family:verdana,sans-serif;font-size:12px;color:mediumvioletred;"><em>If you'd prefer English, just reply to this email with the word "english" in the body.</em></p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">Bonjour {{first_name}},</p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">Votre compte Pwika a été créé.</p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">Pour l'activer, merci de confirmer votre adresse mail :</p>
+
+<p style="margin:20px 0 20px 60px;"><a href="{{verify_link}}" style="font-family:verdana,sans-serif;font-size:13px;font-weight:bold;color:white;background-color:steelblue;text-decoration:none;padding:5px 20px;border-radius:3px;">CONFIRMER</a></p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">L'adresse de votre site est <a href="https://{{url}}" style="color:mediumvioletred;text-decoration:none;">{{url}} ➔</a>.</p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">Vous trouverez les instructions d'installation sur <a href="https://tech.pwika.com/install" style="color:mediumvioletred;text-decoration:none;">tech.pwika.com</a> ➔</p>
+
+<pre style="font-family:monospace;font-size:14px;color:steelblue;margin:20px 0 20px 40px;line-height:1.6;">               URL : {{url}}
+       Identifiant : {{site_id}}
+ Mot de passe Sync : {{sync_pw}}
+Mot de passe Cloud : {{admin_pw}}</pre>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">Le mot de passe Sync sert pour Pwika Sync (Mac) et WinSCP (PC). Le mot de passe Cloud sert pour Pwika Cloud, à l'adresse <a href="https://{{url}}/cloud" style="color:mediumvioletred;text-decoration:none;">{{url}}/cloud</a>.</p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;">Support technique est fourni principalement via <strong>Discord</strong> : <a href="https://discord.gg/SHVFFX5aBQ" style="color:mediumvioletred;text-decoration:none;">invitation ➔</a></p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;"><strong>Nous espérons que votre expérience sera positive</strong> ; n'hésitez pas à nous poser des questions !</p>
+
+<p style="font-family:verdana,sans-serif;font-size:13px;color:dimgray;"><em>Cordialement, l'équipe Pwika</em></p>
+
+<hr style="width:600px;margin:30px 0;border:none;border-bottom:1px solid dimgray;text-align:left;">
+
+<p style="font-family:verdana,sans-serif;font-size:12px;color:mediumvioletred;">Pwika · 11 avenue du Petit Prince · 31400 Toulouse, France</p>
+
+<p style="font-family:verdana,sans-serif;font-size:12px;color:mediumvioletred;">Vous recevez ce message car vous vous êtes inscrit à notre newsletter ou avez créé un compte.</p>
+
+<p style="font-family:verdana,sans-serif;font-size:12px;color:mediumvioletred;"><a href="{{unsubscribe_link}}" style="color:mediumvioletred;text-decoration:none;">Cliquer ici pour vous désinscrire.</a></p>
+
+</body>
+</html>

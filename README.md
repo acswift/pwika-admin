@@ -9,24 +9,36 @@
 
 ### Pwika Site Management
 
-These files are used to create and manage accounts on a fresh server or existing server.
+Scripts that create, back up, repair and delete Pwika sites on a server set up with [pwika-server](https://github.com/acswift/pwika-server).
 
-See [github.com/acswift/pwika-server](https://github.com/acswift/pwika-server) for server configuration.
+Every site is a copy of an existing Pwika site — there is no such thing as a "blank" one. New clients get one of the default sites from [pwika-sites](https://github.com/acswift/pwika-sites), in English or French.
 
-Initial notes:
-- an [Akamai](https://cloud.linode.com) **Nanode** can handle up to **10 accounts**
-- Pwika sites are created by duplicating an existing Pwika site  
-  there is no such thing as a "blank" Pwika site.
+- `create.sh` — creates sites from a few columns of the clients sheet, and emails each client their logins
+- `backup.sh` — saves every site's database as JSON
+- `reset-password.sh` — new passwords for a site, emailed to the client
+- `repair.sh` — puts back a site's file owners and permissions
+- `delete.sh` — deletes sites and everything that belongs to them
+- `send_signup.py` — the signup email, from `templates/` (English and French, HTML and plain text)
+- `lib.sh` — the functions they share
+- `tests/` — checks that run on a Mac: `bash tests/test-site-id.sh`, `bash tests/test-obscurify.sh` (needs node)
+
+An [Akamai](https://cloud.linode.com) **Nanode** can handle up to **10 sites**.
 
 ---
-### Clone this Repo
+### Installing on a Server
 
-On the destination server:
+Once, on each server:
 ```
 cd /opt
-rm -rf pwika-admin
 git clone git@github.com:acswift/pwika-admin.git
-chmod 777 pwika-admin/*.sh
+apt install bind9-dnsutils
+echo "REPLY_TO=name@example.com" > /etc/pwika-admin.conf
+```
+`bind9-dnsutils` provides `dig`, which create.sh uses to check DNS. `REPLY_TO` is where clients' answers to the signup email go.
+
+To update:
+```
+git -C /opt/pwika-admin pull
 ```
 ---
 
@@ -34,135 +46,54 @@ chmod 777 pwika-admin/*.sh
 
 ### Site Creation
 
-More than one site can be created at one time.
+----
+#### 1. DNS
 
-Installation is done from the `/opt` directory.
+Create an `A` record for the site, pointing to the server — no `AAAA` record: Pwika servers use IPv4 only (see `required/nginx_config`).
 
-Each site needs to have a source `SYNC` folder in `/opt`, containing a single `JSON` file with site data.
-
-The SYNC folders can have any name (folder names are specified in the `create.txt` file)
-
-* * *
-#### Preparing the source site `SYNC` folder
-
-- log in to server of an existing Pwika site
-- navigate to `/home/example`
-- `workon djangoEnv`
-- `rm SYNC/*.json`
-- `./manage.py dumpdata > SYNC/[date]-[version].json`
+create.sh asks every one of the domain's nameservers and won't start until they all answer with this server's address. A new record can take a few minutes to reach them all.
 
 ----
-#### Getting the SYNC folder
+#### 2. The Sites File
 
-- log in to new site server
-- add SSH key to source server
+One line per site, the cells separated by tabs — copying cells from the clients sheet gives exactly that:
 ```
-ssh-copy-id root@000.000.000.000 # IP address of source server
+EN	en.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
+FR	fr.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
 ```
-```
-rsync -vaPur --delete root@#sourceIP:/home/example/SYNC/ /opt/SYNC/
-```
-Check if there is only one json file:
-```
-ls /opt/SYNC*/*.json
-```
-----
-#### DNS configuration
+1. langue: `EN` or `FR`, for the default site and the email
+2. URL, without `https://`
+3. first name
+4. last name (can be empty)
+5. email address
+6. time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones))
+7. optional: a folder in `/opt` to copy instead of the default site, for a site moved from another server (see below)
 
-- create an `A record` for the new domain, pointing to the new server
-
-[tech.pwika.com](https://tech.pwika.com/reference/general/custom-domain)
+Names can have spaces and accents. Everything else is made by the script: the ID (see **User IDs & Passwords**) and three passwords.
 
 ----
-#### Make a "create.txt" file
-
-Create passwords [here](https://files.pwika.com/passwords).
+#### 3. Run
 
 ```
-cd /opt
-vi create.txt
+bash /opt/pwika-admin/create.sh sites.tsv
 ```
-Each line should be a **colon separated list** containing:
-1. url
-2. source SYNC folder
-3. home folder
-4. Linux username
-5. Linux password
-6. Pwika Cloud username
-7. Pwika Cloud password
-8. first name
-9. last name
-10. email address
-11. time zone identifier ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones))
+For each site the script checks the line and the DNS, builds the site, gets its https certificate and sends the signup email. It ends with a table of the logins — they appear there and in the email, nowhere else.
 
-For historical reasons, spaces 2 and 3 can be empty or `x`:
-- the default source folder is `SYNC`
-- the default home folder will be the Linux username
+A site that already exists is left alone. To rebuild it from scratch, deleting its pages and database:
+```
+bash /opt/pwika-admin/create.sh --replace sites.tsv
+```
+What each step printed is in `/opt/logs/create.log`.
 
-For example:
-```
-example.pwika.site:SYNC:example:example:lkdjUkdUjfleIjd:example:lkdjUkdUjfleIjd:David:Crocky:david@example.com:Europe/Paris
-```
-There must not be any spaces — use a hyphen in a two-word name if necessary.
-
-To avoid missing a field, verify that there are **ten colons**.
-
-Use multiple lines in create.txt to create multiple sites at the same time.
-
----
-#### Clone this repo & run installation script
-```
-source /opt/pwika-admin/create.sh
-```
-If this will be done regularly, you can add a shortcut to `.bashrc`:
-```
-# stable branch
-alias create='cd /opt && rm -rf pwika-admin && git clone git@github.com:acswift/pwika-admin.git && source /opt/pwika-admin/create.sh'
-```
-```
-# beta branch
-alias create='cd /opt && rm -rf pwika-admin && git clone -b beta git@github.com:acswift/pwika-admin.git && source /opt/pwika-admin/create.sh'
-```
 ----
+#### Moving a Site from Another Server
 
----
-
-</details><details><summary>Site Deletion</summary>
-
-### Site Deletion 
-
-### 1. Delete the DNS Records
-
-This cannot be handled by a script.
-
-Delete the `A` and `AAAA` DNS records at [Linode](https://cloud.linode.com/domains/)
-
----
-### 2. Create a Delete List
-
-On the destination server:
-
+On the old server, `backup.sh` saves the database. Copy the site's `SYNC` folder and its JSON to the new server, into one folder:
 ```
-cd /opt
-vi delete.txt
+rsync -aP root@OLD-SERVER:/home/example/SYNC/ /opt/SYNCEXAMPLE/
+scp root@OLD-SERVER:/opt/backups/DATE-VERSION/example.json /opt/SYNCEXAMPLE/
 ```
-The format is:
-```
-url:sync ID:home folder
-```
-- the URL does *not* include `http://` or `https://`
-- use multiple lines for multiple sites
-
-This is a good time to make a backup of the server at [Linode][https://cloud.linode.com/linodes].
-
----
-### 3. Delete the Accounts
-
-```
-source /opt/pwika-admin/delete.sh
-```
-
----
+Remove any other JSON file from that folder, then put `SYNCEXAMPLE` in the 7th column.
 
 ---
 
@@ -170,105 +101,47 @@ source /opt/pwika-admin/delete.sh
 
 ### Site Backup
 
-Verify that `/opt/version.txt`
+```
+bash /opt/pwika-admin/backup.sh
+```
+Saves every site on the server to `/opt/backups/[date]-[Pwika Cloud version]/[ID].json`, leaving out login sessions.
 
-Run the script:
+It also deletes each site's old `support` user, which had the same password on every site. To get into a client's Pwika Cloud, set a password from the server instead:
 ```
-source pwika-admin/backup.sh
-```
-Shortcut for `.bashrc`:
-```
-alias ,bu='source /opt/pwika-admin/backup.sh'
+cd /home/ID
+/opt/venv/djangoEnv/bin/python manage.py changepassword ID
 ```
 ---
 
 </details><details><summary>Password Reset</summary>
 
-### Resetting A Password
+### Password Reset
 
-----
-#### Via Pwika Cloud
+```
+bash /opt/pwika-admin/reset-password.sh en.pwika.com EN
+```
+Makes new sync and Pwika Cloud passwords and emails them, in English or French, to the site's Cloud user.
 
-- navigate to Home › **Users**
-- click on the affected user's **username**
-- click on the (tiny) text "you can change the password using this form"
+The server keeps no readable copy of a Cloud password, only a hash, so a forgotten password is replaced, never looked up.
 
-----
-#### From the Command Line
-
-1. log in to the user's server
-2. change to the user's home folder
-3. start the Virtual Environment:
-```
-workon djangoEnv
-```
-4. change the password:
-```
-./manage.py changepassword #username
-```
 ---
 
-</details><details><summary>Update an Existing User</summary>
+</details><details><summary>Site Repair & Deletion</summary>
 
-### Update an Existing User
+### Site Repair
 
-* * *
-Create a password for each user:
+When a user can't sync anymore, put back the file owners and permissions:
 ```
-passwd [username]
+bash /opt/pwika-admin/repair.sh en.pwika.com
 ```
+### Site Deletion
 
-Copy the following to TextEdit, and replace `xxx` with the new username, then paste in Terminal:
+Delete the site's DNS record at [Linode](https://cloud.linode.com/domains/), make a backup, then:
 ```
-usermod -d /home/xxx xxx                #1
-usermod -s /bin/false xxx               #2
-usermod -g restricted xxx               #3
-chown -R root: /home/xxx                #4
-chmod -R 755 /home/xxx
-chmod -R 755 /home/xxx/SYNC             #5
-chown -R xxx:restricted /home/xxx/SYNC
+bash /opt/pwika-admin/delete.sh en.pwika.com
 ```
-1. change a user's home directory
-2. sets the shell to `/bin/false` (so no shell access)
-3. adds user to group `restricted`
-4. prevent user from modifying files, by making `root` the owner
-5. allow user to modify the `SYNC` folder
+It asks before deleting. The site's files, database, sync user, nginx and uWSGI configuration, rsync entry and certificate are all removed.
 
-Restart SSHD:
-```
-systemctl restart sshd
-```
----
-
-</details><details><summary>Create a New User</summary>
-
-### Create a New User
-
-```
-useradd -g restricted -s /bin/false -m -d /home/USER USER
-passwd USER
-```
-`useradd` flags:
-- `-g restricted` · set the user's group
-- `-s /bin/false` · set shell to prevent SSH access
-- `-m` · create the user's home directory
-- `-d /home/USER` · set the user's home directory
-
-Block user access to their home directory:
-```
-chown root: /home/USER
-chmod 755 /home/USER
-```
-Create & authorize the SYNC folder:
-```
-mkdir /home/USER/SYNC   # CHECK PERMISSIONS BEFORE CONTINUING
-chmod -R 755 /home/USER/SYNC
-chown -R USER:restricted /home/USER/SYNC
-```
-Restart SSHD:
-```
-systemctl restart sshd
-```
 ---
 
 </details><details><summary>Utilities</summary>
@@ -297,23 +170,15 @@ groupdel GROUPNAME
 ```
 ---
 
-</details><details><summary>Password Issues</summary>
+</details><details><summary>Passwords</summary>
 
-### Password Issues
+### Passwords
 
-The colon character is used by the Rsync user system to separate usernames and passwords.
+The scripts make every password the same way: 16 letters and digits, without the look-alikes `I l 1 O o 0`, from the kernel's secure random source (`new_password` in lib.sh).
 
-Currently, a user-chosen password containing a colon **will not work**.
+The rsync daemon reads sync passwords in plain text from `/etc/rsyncd.scrt`, so that file must be readable by root only — rsync refuses it otherwise. The other passwords are stored as hashes.
 
-Some experimentation should be done to see what is possible.
-
-For now, we accept the following characters:
-
-    !"#$%&'()*+,-./:;<=>?@[\]^_`{|}~£€¥
-
-Be careful when installing websites that use these characters in their passwords.
-
-**[MAKE BACKUPS](https://cloud.linode.com/linodes/)**
+A colon can't be used in a sync password: rsyncd.scrt uses it to separate user and password.
 
 ---
 
@@ -336,6 +201,33 @@ Each Pwika account uses several user IDs and passwords:
 - database name: Django project name + 'db' 
 
 **Pwika Cloud ID & password**: configured by creation script but not used by server
+
+----
+#### How the ID Is Made from the URL
+
+The sync ID (Ubuntu user), the admin ID (Pwika Cloud user) and the Django project name are all the same ID, made from the site's URL:
+
+- **custom domain**: the name without `www.` or the TLD
+- **Pwika domain** (`pwika.com`, `pwika.site`, `svija.site`, `svija.live`, `svija.com`): the subdomain, with `pwika` in front if it is 3 characters or less
+- punctuation is removed, and letters are lowercased
+
+Edge cases:
+
+- two-part TLDs (`.co.uk`, `.com.au`…) count as the TLD
+- a subdomain of a custom domain is joined to the name: `shop.example.com` → `shopexample`
+- an ID that would start with a digit gets `pwika` in front (Linux usernames can't start with a digit)
+- an ID that is the name of a Python module (`test`, `email`) or of a system account (`postgres`, `www-data`) gets `pwika` in front: Django refuses the first, and create.sh would take over the second
+- an ID that belongs to an existing site stops the script, unless `--replace` is given
+
+| URL | ID |
+|---|---|
+| victoriaskov.com | `victoriaskov` |
+| pwika.com | `pwika` |
+| en.pwika.com | `pwikaen` |
+| amen.svija.site | `amen` |
+| photo-club-de-bierne.svija.site | `photoclubdebierne` |
+| 2024design.svija.site | `pwika2024design` |
+| test.pwika.com | `pwikatest` |
 
 ---
 
