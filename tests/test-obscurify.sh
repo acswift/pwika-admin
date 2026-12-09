@@ -5,7 +5,7 @@
 #:::::::::::::::::::::::::::::::::::::::: test-obscurify.sh
 
 #   scrambles addresses with send_signup.py (Python) and unscrambles them
-#   with descurify() from email/obscurify.js — the same code pwika.com's
+#   with descurify() from tests/obscurify.js — the same code pwika.com's
 #   email page uses — so a link made by the server opens on pwika.com
 #   needs node: bash tests/test-obscurify.sh
 
@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 python3 - <<'PY' | node -e '
   const fs = require("fs")
-  eval(fs.readFileSync("email/obscurify.js", "utf8"))
+  eval(fs.readFileSync("tests/obscurify.js", "utf8"))
   let failures = 0
   for (const line of fs.readFileSync(0, "utf8").trim().split("\n")) {
     let [original, scrambled] = line.split("\t")
@@ -31,7 +31,7 @@ python3 - <<'PY' | node -e '
   process.exit(failures ? 1 : 0)
 '
 import sys
-sys.path.insert(0, 'email')
+sys.path.insert(0, ".")
 from send_signup import obscurify
 addresses = ['confmail@acswift.com', 'unsbjane.doe@gmail.com', 'confo.brien+pwika@orange.fr',
              'confbaydirdenis@gmail.com', 'unsbinfo@dariozicchi.co.uk', 'confa.b.c.d-e@x-y.co.uk']

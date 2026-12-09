@@ -188,7 +188,7 @@ enable_https(){
 
 send_email(){
   LANGUAGE=$1 URL=$2 SITE_ID=$3 SYNC_PW=$4 ADMIN_PW=$5 FIRST_NAME=$6 EMAIL=$7 REPLY_TO=$reply_to \
-    python "$repo/email/send_signup.py"
+    python "$repo/send_signup.py"
 }
 ##
 

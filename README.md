@@ -18,6 +18,7 @@ Every site is a copy of an existing Pwika site — there is no such thing as a "
 - `reset-password.sh` — new passwords for a site, emailed to the client
 - `repair.sh` — puts back a site's file owners and permissions
 - `delete.sh` — deletes sites and everything that belongs to them
+- `send_signup.py` — the signup email, from `templates/` (English and French, HTML and plain text)
 - `lib.sh` — the functions they share
 - `tests/` — checks that run on a Mac: `bash tests/test-site-id.sh`, `bash tests/test-obscurify.sh` (needs node)
 

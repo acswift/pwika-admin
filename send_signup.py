@@ -28,7 +28,7 @@ import urllib.parse
 from email.message import EmailMessage
 from pathlib import Path
 
-here = Path(__file__).resolve().parent
+templates = Path(__file__).resolve().parent / 'templates'
 
 subjects = {
   'EN': '{url} has been created',
@@ -74,8 +74,8 @@ def build_message(language, env):
   }
 
   name = 'signup-' + language.lower()
-  text = fill((here / (name + '.txt')).read_text(), values, escape=False)
-  page = fill((here / (name + '.html')).read_text(), values, escape=True)
+  text = fill((templates / (name + '.txt')).read_text(), values, escape=False)
+  page = fill((templates / (name + '.html')).read_text(), values, escape=True)
 
   message = EmailMessage()
   message['Subject'] = subjects[language].format(url=env['URL'])

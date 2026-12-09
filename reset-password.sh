@@ -48,7 +48,7 @@ main(){
   say "new passwords set for $id"
 
   if LANGUAGE=$lang URL=$url SITE_ID=$id SYNC_PW=$sync_pw ADMIN_PW=$admin_pw \
-     FIRST_NAME=$first EMAIL=$email REPLY_TO=$reply_to python "$repo/email/send_signup.py"; then
+     FIRST_NAME=$first EMAIL=$email REPLY_TO=$reply_to python "$repo/send_signup.py"; then
     say "emailed to $email"
   else
     fail "the email didn't go out — send these by hand"
