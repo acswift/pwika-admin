@@ -1,0 +1,32 @@
+Si vous préférez le français, il suffit de répondre à ce mail avec le mot « français ».
+
+Hello {{first_name}},
+
+Your Pwika account has been created.
+
+To activate it, please verify your email:
+
+  {{verify_link}}
+
+Your website address is https://{{url}}
+
+You'll find installation instructions at https://tech.pwika.com/install
+
+             URL: {{url}}
+      Connect ID: {{site_id}}
+   Sync password: {{sync_pw}}
+  Cloud password: {{admin_pw}}
+
+The sync password is for Pwika Sync (Mac) and WinSCP (PC). The cloud password is for Pwika Cloud, at https://{{url}}/cloud
+
+Our main support channel is Discord: https://discord.gg/SHVFFX5aBQ
+
+We want you to have fun — please ask if you have questions!
+
+Sincerely, the Pwika Team
+
+—
+
+Pwika · 11 avenue du Petit Prince · 31400 Toulouse, France
+You received this message because you signed up for our newsletter or created an account.
+To unsubscribe: {{unsubscribe_link}}
