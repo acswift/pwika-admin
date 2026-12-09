@@ -181,6 +181,8 @@ groupdel GROUPNAME
 ```
 Pwika Sync (the rsync module) and WinSCP (the SFTP chroot) both start in `/home/ID`, so a client sees only `SYNC`: not `settings.py`, which holds the database password and Django's secret key. The server code finds `SYNC` relative to its working folder, `/srv/pwika/ID`, hence the link.
 
+Permissions alone wouldn't be enough: the website runs as the same Linux user as the sync login, so anything the site can write, such as its page cache (Python pickles, which can run code when loaded), the client could write too. Out of sight is out of reach.
+
 `settings.py` is readable by root and the web server only (`640 root:www-data`).
 
 ---
