@@ -68,6 +68,26 @@ site_id(){
   printf '%s\n' "$id"
 }
 ##
+#———————————————————————————————————————— usable_id(id)
+
+#   puts pwika in front of an ID that would clash with what the server
+#   already has: a Python module (Django refuses a project named "test"
+#   or "email") or a system account (uid or gid below 1000: "postgres",
+#   "www-data") — create.sh would otherwise take that account over
+
+usable_id(){
+  local id=$1 uid gid
+  uid=$(id -u "$id" 2> /dev/null)
+  gid=$(getent group "$id" | cut -d: -f3)
+
+  if "$venv/bin/python" -I -c "import $id" 2> /dev/null \
+     || [[ -n $uid && $uid -lt 1000 ]] \
+     || [[ -n $gid && $gid -lt 1000 ]]; then
+    id="pwika$id"
+  fi
+  printf '%s\n' "$id"
+}
+##
 #———————————————————————————————————————— dns_ready(url)
 
 #   true when every nameserver of the domain answers with this server's
@@ -109,7 +129,7 @@ set_linux_user(){
   getent group restricted > /dev/null || groupadd restricted
 
   if id -u "$id" > /dev/null 2>&1; then
-    usermod -d "/home/$id" -s /bin/false -g restricted "$id"
+    usermod -d "/home/$id" -s /bin/false -g restricted "$id" > /dev/null
   else
     useradd -N -g restricted -d "/home/$id" -s /bin/false "$id"
   fi
@@ -152,17 +172,22 @@ fix_permissions(){
 #   removes every piece of a site; each step is safe when the piece is
 #   already gone, so it also clears what a half-finished install left
 
+#   the uWSGI file goes first: while it exists, uWSGI restarts the site
+#   as soon as its processes are killed, and userdel refuses a user that
+#   still has processes
+
 teardown_site(){
   local id=$1 url=$2
 
+  rm -f "/etc/uwsgi/sites/$id.ini"
+  rm -f "/etc/nginx/sites-available/$id" "/etc/nginx/sites-enabled/$id"
+  sleep 2
   pkill -u "$id" 2> /dev/null && sleep 1
   pkill -9 -u "$id" 2> /dev/null
   id -u "$id" > /dev/null 2>&1 && userdel "$id"
   getent group "$id" > /dev/null && groupdel "$id" 2> /dev/null
 
   rm -rf "/home/$id" "/opt/logs/$id"
-  rm -f "/etc/nginx/sites-available/$id" "/etc/nginx/sites-enabled/$id"
-  rm -f "/etc/uwsgi/sites/$id.ini"
   certbot delete --cert-name "$url" --non-interactive > /dev/null 2>&1
 
   remove_rsync_entry "$id"
@@ -206,7 +231,7 @@ find_site_id(){
   if [[ -n $file ]]; then
     basename "$file"
   else
-    site_id "$arg"
+    usable_id "$(site_id "$arg")"
   fi
 }
 ##

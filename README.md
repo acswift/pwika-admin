@@ -216,7 +216,8 @@ Edge cases:
 - two-part TLDs (`.co.uk`, `.com.au`…) count as the TLD
 - a subdomain of a custom domain is joined to the name: `shop.example.com` → `shopexample`
 - an ID that would start with a digit gets `pwika` in front (Linux usernames can't start with a digit)
-- an ID that already exists on the server stops the script — choose one by hand
+- an ID that is the name of a Python module (`test`, `email`) or of a system account (`postgres`, `www-data`) gets `pwika` in front: Django refuses the first, and create.sh would take over the second
+- an ID that belongs to an existing site stops the script, unless `--replace` is given
 
 | URL | ID |
 |---|---|
@@ -226,6 +227,7 @@ Edge cases:
 | amen.svija.site | `amen` |
 | photo-club-de-bierne.svija.site | `photoclubdebierne` |
 | 2024design.svija.site | `pwika2024design` |
+| test.pwika.com | `pwikatest` |
 
 ---
 
