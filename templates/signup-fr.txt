@@ -10,14 +10,13 @@ Pour l'activer, merci de confirmer votre adresse mail :
 
 L'adresse de votre site est https://{{url}}
 
-Vous trouverez les instructions d'installation sur https://tech.pwika.com/install
+Vous trouverez les instructions d'installation sur https://github.com/acswift/pwika/wiki
 
-                 URL : {{url}}
-         Identifiant : {{site_id}}
-   Mot de passe Sync : {{sync_pw}}
-  Mot de passe Cloud : {{admin_pw}}
+           URL : {{url}}
+   Identifiant : {{site_id}}
+  Mot de passe : {{password}}
 
-Le mot de passe Sync sert pour Pwika Sync (Mac) et WinSCP (PC). Le mot de passe Cloud sert pour Pwika Cloud, à l'adresse https://{{url}}/cloud
+Le même mot de passe sert pour Pwika Sync (Mac), WinSCP (PC) et Pwika Cloud, à l'adresse https://{{url}}/cloud
 
 Support technique est fourni principalement via Discord : https://discord.gg/SHVFFX5aBQ
 
