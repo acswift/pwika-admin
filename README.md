@@ -106,7 +106,7 @@ Saves every site on the server to `/opt/backups/[date]-[Pwika Cloud version]/[ID
 
 It also deletes each site's old `support` user, which had the same password on every site. To get into a client's Pwika Cloud, set a password from the server instead:
 ```bash
-cd /home/ID
+cd /srv/pwika/ID
 /opt/venv/djangoEnv/bin/python manage.py changepassword ID
 ```
 ---
@@ -132,6 +132,7 @@ When a user can't sync anymore, put back the file owners and permissions:
 ```bash
 bash /opt/pwika-admin/repair.sh en.pwika.com
 ```
+A site still in the old layout, with everything in `/home/ID`, is moved to the current one first (see **Where a Site Lives**). Running it again changes nothing.
 ### Site Deletion
 
 Delete the site's DNS record at [Linode](https://cloud.linode.com/domains/), make a backup, then:
@@ -166,6 +167,22 @@ Delete a group:
 ```bash
 groupdel GROUPNAME
 ```
+---
+
+</details><details><summary>Where a Site Lives</summary>
+
+### Where a Site Lives
+
+```text
+/srv/pwika/ID/            the Django project: settings, static files, cache, RESET
+└── SYNC -> /home/ID/SYNC
+/home/ID/
+└── SYNC/                 the site's files, and all a sync user can see
+```
+Pwika Sync (the rsync module) and WinSCP (the SFTP chroot) both start in `/home/ID`, so a client sees only `SYNC`: not `settings.py`, which holds the database password and Django's secret key. The server code finds `SYNC` relative to its working folder, `/srv/pwika/ID`, hence the link.
+
+`settings.py` is readable by root and the web server only (`640 root:www-data`).
+
 ---
 
 </details><details><summary>Passwords</summary>
