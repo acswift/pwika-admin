@@ -1,7 +1,7 @@
 
 <!-- vim: set foldmethod=marker fmr=###,--- :-->
 
-*Updated 26 December, 2025 · this repo contains sensitive information and must not be made public*
+*This repo contains sensitive information and must not be made public.*
 
 ![Pwika: SVG-based websites built in Adobe Illustrator][logo]
 
