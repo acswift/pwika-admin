@@ -69,7 +69,7 @@ create_site(){
 
   check_line "$lang" "$url" "$first" "$email" "$tz" || return 1
 
-  id=$(site_id "$url")
+  id=$(usable_id "$(site_id "$url")")
   say "ID: $id"
 
   if ! dns_ready "$url"; then
