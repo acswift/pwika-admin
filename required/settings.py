@@ -34,7 +34,7 @@ DATABASES = {
 CACHES = {
     'default': {
         'BACKEND' : 'django.core.cache.backends.filebased.FileBasedCache',
-#       'LOCATION': '/home/django_proj*/cache',
+#       'LOCATION': '/srv/pwika/django_proj*/cache',
         'LOCATION': os.path.join(BASE_DIR, 'cache') 
     }
 }

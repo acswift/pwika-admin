@@ -44,9 +44,9 @@ list_sites(){
   for url in "$@"; do
     id=$(find_site_id "$url")
     if site_exists "$id"; then
-      say "$url  →  /home/$id"
+      say "$url  →  $sites/$id"
     else
-      say "$url  →  /home/$id is missing: leftovers only"
+      say "$url  →  $sites/$id is missing: leftovers only"
     fi
   done
 }

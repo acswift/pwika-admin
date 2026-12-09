@@ -20,7 +20,7 @@ server {
 
     # directory of site's static elements
     location /static/ {
-        root /home/folder*;
+        root /srv/pwika/folder*;
     }
 
     # pass all additional queries to our application
@@ -41,7 +41,7 @@ server {
 
     error_page 500 502 503 504 /custom_50x.html;
     location = /custom_50x.html {
-        root /home/folder*/static/nginx;
+        root /srv/pwika/folder*/static/nginx;
         internal;
     }
 
