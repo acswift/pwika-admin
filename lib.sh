@@ -182,9 +182,8 @@ teardown_site(){
   rm -f "/etc/uwsgi/sites/$id.ini"
   rm -f "/etc/nginx/sites-available/$id" "/etc/nginx/sites-enabled/$id"
   sleep 2
-  pkill -u "$id" 2> /dev/null && sleep 1
-  pkill -9 -u "$id" 2> /dev/null
-  id -u "$id" > /dev/null 2>&1 && userdel "$id"
+  stop_processes "$id"
+  id -u "$id" > /dev/null 2>&1 && { userdel "$id" || fail "userdel $id failed: run delete.sh again"; }
   getent group "$id" > /dev/null && groupdel "$id" 2> /dev/null
 
   rm -rf "/home/$id" "/opt/logs/$id"
@@ -197,6 +196,24 @@ teardown_site(){
 ##
 
 #:::::::::::::::::::::::::::::::::::::::: sub-functions
+
+#———————————————————————————————————————— stop_processes(id)
+
+#   asks the user's processes to stop, then forces them, and waits until
+#   they're really gone: pkill only sends the signal, and userdel refuses
+#   a user that still has processes
+
+stop_processes(){
+  local id=$1 i
+  pkill -u "$id" 2> /dev/null
+  for i in {1..20}; do
+    pgrep -u "$id" > /dev/null || return 0
+    (( i == 5 )) && pkill -9 -u "$id" 2> /dev/null
+    sleep 0.5
+  done
+  return 1
+}
+##
 
 #———————————————————————————————————————— new_password
 
