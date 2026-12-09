@@ -258,7 +258,7 @@ source_folder(){
     else
       git clone -q --depth 1 https://github.com/acswift/pwika-sites.git /opt/pwika-sites >> "$log" 2>&1
     fi
-    folder="/opt/pwika-sites/${lang,,} source/SYNC"
+    folder="/opt/pwika-sites/${lang,,}-source/SYNC"
   fi
 
   shopt -s nullglob
