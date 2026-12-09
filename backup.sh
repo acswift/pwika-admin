@@ -46,7 +46,7 @@ main(){
 
 back_up_site(){
   local id=$1 folder=$2
-  cd "/home/$id" || return 1
+  cd "$(project_dir "$id")" || return 1
 
   ./manage.py shell -c "from django.contrib.auth.models import User; User.objects.filter(username='support').delete()" > /dev/null 2>&1
 
@@ -58,13 +58,13 @@ back_up_site(){
 
 #———————————————————————————————————————— all_sites
 
-#   every folder in /home that holds a Django site
+#   every site, in $sites or (old layout) in /home
 
 all_sites(){
   local dir
-  for dir in /home/*/; do
+  for dir in "$sites"/*/ /home/*/; do
     [[ -f $dir/manage.py ]] && basename "$dir"
-  done
+  done | sort -u
 }
 ##
 #———————————————————————————————————————— cloud_version

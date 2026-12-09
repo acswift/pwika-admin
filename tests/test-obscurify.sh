@@ -33,7 +33,7 @@ python3 - <<'PY' | node -e '
 import sys
 sys.path.insert(0, ".")
 from send_signup import obscurify
-addresses = ['confmail@acswift.com', 'unsbjane.doe@gmail.com', 'confo.brien+pwika@orange.fr',
+addresses = ['confclient@example.com', 'unsbjane.doe@gmail.com', 'confo.brien+pwika@orange.fr',
              'confbaydirdenis@gmail.com', 'unsbinfo@dariozicchi.co.uk', 'confa.b.c.d-e@x-y.co.uk']
 for address in addresses:
   for _ in range(20):

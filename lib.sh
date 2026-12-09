@@ -21,6 +21,12 @@ two_part_tlds=(co.uk org.uk me.uk com.au net.au co.nz co.jp com.br co.za)
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 venv=/opt/venv/djangoEnv
 
+#   each site lives in two places: the Django project in $sites/ID, out of
+#   the sync user's reach, and the SYNC folder alone in /home/ID, which is
+#   all Pwika Sync and WinSCP can see; $sites/ID/SYNC links to it
+
+sites=/srv/pwika
+
 #   per-server settings, kept out of the repo:
 #     REPLY_TO=name@example.com    where clients' answers to emails go
 
@@ -153,15 +159,25 @@ set_rsync_entry(){
 ##
 #———————————————————————————————————————— fix_permissions(id)
 
-#   the home folder belongs to root (SFTP's chroot needs that),
-#   SYNC belongs to the sync user
+#   the home folder belongs to root (SFTP's chroot needs that) and holds
+#   only SYNC, which belongs to the sync user; the project belongs to
+#   root, with settings.py readable by the web server only
 
 fix_permissions(){
-  local id=$1
-  chown -R root: "/home/$id"
-  chmod -R 755 "/home/$id"
+  local id=$1 project=$sites/$1
+  chown root: "/home/$id"
+  chmod 755 "/home/$id"
   chown -R "$id":restricted "/home/$id/SYNC"
-  chown "$id":www-data "/home/$id/cache"
+  chmod -R u+rwX,go+rX "/home/$id/SYNC"
+
+  chown -R root: "$project"
+  chmod -R u+rwX,go+rX,go-w "$project"
+  ln -sfn "/home/$id/SYNC" "$project/SYNC"
+  chown -h "$id":restricted "$project/SYNC"
+  chown root:www-data "$project/$id/settings.py"
+  chmod 640 "$project/$id/settings.py"
+  mkdir -p "$project/cache"
+  chown -R "$id":www-data "$project/cache"
 
   mkdir -p "/opt/logs/$id"
   chown "$id":www-data "/opt/logs/$id"
@@ -186,12 +202,33 @@ teardown_site(){
   id -u "$id" > /dev/null 2>&1 && { userdel "$id" || fail "userdel $id failed: run delete.sh again"; }
   getent group "$id" > /dev/null && groupdel "$id" 2> /dev/null
 
-  rm -rf "/home/$id" "/opt/logs/$id"
+  rm -rf "/home/$id" "${sites:?}/$id" "/opt/logs/$id"
   certbot delete --cert-name "$url" --non-interactive > /dev/null 2>&1
 
   remove_rsync_entry "$id"
   drop_database "$id"
   nginx -t > /dev/null 2>&1 && systemctl reload nginx
+}
+##
+
+#———————————————————————————————————————— move_to_sites(id)
+
+#   moves a site from the old layout (everything in /home/ID) to the
+#   current one: the project to $sites/ID, SYNC alone in /home/ID; does
+#   nothing for a site that has already moved
+
+move_to_sites(){
+  local id=$1 project=$sites/$1 item
+  [[ -f /home/$id/manage.py ]] || return 0
+
+  mkdir -p "$project"
+  for item in "/home/$id"/* "/home/$id"/.[!.]*; do
+    [[ -e $item && $(basename "$item") != SYNC ]] && mv "$item" "$project/"
+  done
+  ln -sfn "/home/$id/SYNC" "$project/SYNC"
+
+  sed -i "s|/home/$id|$project|g" "/etc/uwsgi/sites/$id.ini" "/etc/nginx/sites-available/$id"
+  say "$id moved to $project"
 }
 ##
 
@@ -254,7 +291,18 @@ find_site_id(){
 ##
 #———————————————————————————————————————— site_exists(id)
 
-site_exists(){ [[ -d /home/$1 ]]; }
+site_exists(){ [[ -n $(project_dir "$1") ]]; }
+##
+#———————————————————————————————————————— project_dir(id)
+
+#   where the site's Django project is: $sites/ID, or /home/ID on a
+#   server that still has the old layout
+
+project_dir(){
+  if [[ -f $sites/$1/manage.py ]]; then printf '%s\n' "$sites/$1"
+  elif [[ -f /home/$1/manage.py ]]; then printf '%s\n' "/home/$1"
+  fi
+}
 ##
 #———————————————————————————————————————— remove_rsync_entry(id)
 
