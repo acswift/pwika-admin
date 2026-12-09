@@ -5,7 +5,7 @@
 
 ![Pwika: SVG-based websites built in Adobe Illustrator][logo]
 
-[logo]: http://files.pwika.com/github/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
+[logo]: images/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
 
 ### Pwika Site Management
 
@@ -116,7 +116,7 @@ source /opt/pwika-admin/create.sh
 ```
 If this will be done regularly, you can add a shortcut to `.bashrc`:
 ```
-# master branch
+# stable branch
 alias create='cd /opt && rm -rf pwika-admin && git clone git@github.com:acswift/pwika-admin.git && source /opt/pwika-admin/create.sh'
 ```
 ```
