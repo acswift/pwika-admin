@@ -1,34 +1,36 @@
 #!/usr/bin/env bash
 
-# version 1.0.1
+# vim: set foldmethod=marker fmr=#——,## :
 
-# would be better to have one argument for user and one argument for folder
-# and some error checking, does folder exist
+#:::::::::::::::::::::::::::::::::::::::: repair.sh
 
-# can't "return 1" if not called with "source repair.sh"
+#   puts back the owners and permissions of a site's files, for when
+#   a user can't sync anymore
+#
+#     bash /opt/pwika-admin/repair.sh en.pwika.com
 
-#———————————————————————————————————————— constants
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-  bold=`echo $'\e[1m'`
-normal=`echo $'\e[0m'`
+#:::::::::::::::::::::::::::::::::::::::: functionality
 
-#———————————————————————————————————————— program
+main(){
+  [[ $EUID == 0 ]] || { fail "run as root"; exit 1; }
+  (( $# )) || { fail "usage: bash repair.sh URL [URL…]"; exit 1; }
 
-msg="\n\n  repair $bold$1$normal — do you want to continue (y/n)? "
+  local url id
+  for url in "$@"; do
+    id=$(find_site_id "$url")
+    if ! site_exists "$id"; then
+      fail "$url: /home/$id doesn't exist"
+      continue
+    fi
+    fix_permissions "$id"
+    say "$url repaired"
+  done
+}
+##
 
-printf "$msg" && read -n1 dns && printf "\n";
+main "$@"
 
-if [[ "$dns" != "y" ]]; then
-  printf "\n  account repair canceled\n\n"
-  return 1
-fi
+#:::::::::::::::::::::::::::::::::::::::: fin
 
-#———————————————————————————————————————— repair permissions
-
-chown -R root: "/home/$1"
-chmod -R 755 "/home/$1"
-chown -R "$1":restricted "/home/$1/SYNC"
-
-#———————————————————————————————————————— finish up
-
-printf "\n  $bold$1 repaired$normal\n\n"
