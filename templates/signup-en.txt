@@ -10,14 +10,13 @@ To activate it, please verify your email:
 
 Your website address is https://{{url}}
 
-You'll find installation instructions at https://tech.pwika.com/install
+You'll find installation instructions at https://github.com/acswift/pwika/wiki
 
-             URL: {{url}}
-      Connect ID: {{site_id}}
-   Sync password: {{sync_pw}}
-  Cloud password: {{admin_pw}}
+         URL: {{url}}
+  Connect ID: {{site_id}}
+    Password: {{password}}
 
-The sync password is for Pwika Sync (Mac) and WinSCP (PC). The cloud password is for Pwika Cloud, at https://{{url}}/cloud
+The same password works in Pwika Sync (Mac), WinSCP (PC) and Pwika Cloud, at https://{{url}}/cloud
 
 Our main support channel is Discord: https://discord.gg/SHVFFX5aBQ
 

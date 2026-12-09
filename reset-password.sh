@@ -4,8 +4,8 @@
 
 #:::::::::::::::::::::::::::::::::::::::: reset-password.sh
 
-#   gives a site new sync and Pwika Cloud passwords and emails them to
-#   the client — the way to answer "what's my password?", since the
+#   gives a site a new password (for sync and Pwika Cloud alike) and
+#   emails it to the client — the way to answer "what's my password?", since the
 #   server keeps no readable copy of the Cloud password
 #
 #     bash /opt/pwika-admin/reset-password.sh en.pwika.com EN
@@ -27,7 +27,7 @@ main(){
 
   source "$venv/bin/activate"
 
-  local id sync_pw admin_pw first email
+  local id pw first email
   id=$(find_site_id "$url")
   site_exists "$id" || { fail "$url: /home/$id doesn't exist"; exit 1; }
   cd "/home/$id" || exit 1
@@ -38,23 +38,22 @@ main(){
     exit 1
   fi
 
-  sync_pw=$(new_password)
-  admin_pw=$(new_password)
+  pw=$(new_password)
 
-  set_linux_user "$id" "$sync_pw"
-  set_rsync_entry "$id" "$sync_pw"
+  set_linux_user "$id" "$pw"
+  set_rsync_entry "$id" "$pw"
   systemctl restart rsync
-  SITE_ID=$id ADMIN_PW=$admin_pw ./manage.py shell < "$repo/required/site_setup.py" > /dev/null 2>&1
-  say "new passwords set for $id"
+  SITE_ID=$id ADMIN_PW=$pw ./manage.py shell < "$repo/required/site_setup.py" > /dev/null 2>&1
+  say "new password set for $id"
 
-  if LANGUAGE=$lang URL=$url SITE_ID=$id SYNC_PW=$sync_pw ADMIN_PW=$admin_pw \
+  if LANGUAGE=$lang URL=$url SITE_ID=$id PASSWORD=$pw \
      FIRST_NAME=$first EMAIL=$email REPLY_TO=$reply_to python "$repo/send_signup.py"; then
     say "emailed to $email"
   else
-    fail "the email didn't go out — send these by hand"
+    fail "the email didn't go out — send it by hand"
   fi
 
-  printf '\n  sync password:  %s\n  cloud password: %s\n\n' "$sync_pw" "$admin_pw"
+  printf '\n  password: %s\n\n' "$pw"
 }
 ##
 
