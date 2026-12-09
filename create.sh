@@ -80,7 +80,7 @@ create_site(){
 
   if site_exists "$id"; then
     if [[ $replace != yes ]]; then
-      fail "$url: /home/$id already exists — use --replace to rebuild it"
+      fail "$url: $sites/$id already exists — use --replace to rebuild it"
       return 1
     fi
     say "replacing the existing site"
@@ -116,9 +116,9 @@ create_site(){
 start_project(){
   local id=$1 url=$2 tz=$3 db_pw=$4
 
-  mkdir -p "/home/$id/cache"
-  cd "/home/$id" || return 1
-  django-admin startproject "$id" "/home/$id" || return 1
+  mkdir -p "$sites/$id/cache"
+  cd "$sites/$id" || return 1
+  django-admin startproject "$id" "$sites/$id" || return 1
 
   cp "$repo"/required/{nginx_config,uwsgi_config.ini,settings.py,urls.py,postgres.sql,contentTypes.py} .
   sed -i "s/url\*/$url/g; s/ubuntu_user\*/$id/g; s/folder\*/$id/g; s|time_zone\*|$tz|g; s/django_pw\*/$db_pw/g; s/django_proj\*/$id/g" \
@@ -130,11 +130,16 @@ start_project(){
 ##
 #———————————————————————————————————————— copy_sync(src url)
 
-#   SYNC is the live folder, RESET a copy to start over from
+#   SYNC is the live folder, alone in /home/ID where the sync user can see
+#   it, and linked from the project; RESET, a copy to start over from,
+#   stays with the project
 
 copy_sync(){
-  local src=$1 url=$2
-  cp -r "$src" ./SYNC && cp -r "$src" ./RESET || return 1
+  local src=$1 url=$2 id
+  id=$(basename "$PWD")
+  mkdir -p "/home/$id"
+  cp -r "$src" "/home/$id/SYNC" && cp -r "$src" ./RESET || return 1
+  ln -sfn "/home/$id/SYNC" ./SYNC
   echo -n "Site Creator" > SYNC/.last            # works around a bug in Sync
   echo -n "$url" > SYNC/SYSTEM/Synchronization/URL.txt
 }

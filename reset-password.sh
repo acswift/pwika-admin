@@ -29,8 +29,8 @@ main(){
 
   local id pw first email
   id=$(find_site_id "$url")
-  site_exists "$id" || { fail "$url: /home/$id doesn't exist"; exit 1; }
-  cd "/home/$id" || exit 1
+  site_exists "$id" || { fail "$url: no site $id in $sites"; exit 1; }
+  cd "$(project_dir "$id")" || exit 1
 
   IFS=$'\t' read -r first email < <(cloud_user_details "$id")
   if [[ $email != *@* ]]; then
