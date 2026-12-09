@@ -11,8 +11,7 @@
 #     LANGUAGE   EN or FR
 #     URL        en.pwika.com
 #     SITE_ID    pwikaen
-#     SYNC_PW    password for Pwika Sync (Mac) and WinSCP (PC)
-#     ADMIN_PW   password for Pwika Cloud
+#     PASSWORD   the one password for Pwika Sync (Mac), WinSCP (PC) and Pwika Cloud
 #     FIRST_NAME, EMAIL
 #     REPLY_TO   where the client's answers go
 #
@@ -67,8 +66,7 @@ def build_message(language, env):
     'first_name': env['FIRST_NAME'],
     'url': env['URL'],
     'site_id': env['SITE_ID'],
-    'sync_pw': env['SYNC_PW'],
-    'admin_pw': env['ADMIN_PW'],
+    'password': env['PASSWORD'],
     'verify_link': link_bases[language] + obscurify('conf' + env['EMAIL']),
     'unsubscribe_link': link_bases[language] + obscurify('unsb' + env['EMAIL']),
   }

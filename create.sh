@@ -63,7 +63,7 @@ main(){
 
 create_site(){
   local lang=${1^^} url=${2,,} first=$3 last=$4 email=$5 tz=$6 source=$7
-  local id src sync_pw admin_pw db_pw
+  local id src pw db_pw
 
   printf '\n  %s%s%s\n' "$bold" "$url" "$normal"
 
@@ -90,23 +90,22 @@ create_site(){
   src=$(source_folder "$lang" "$source") || return 1
   say "source: $src"
 
-  sync_pw=$(new_password)
-  admin_pw=$(new_password)
+  pw=$(new_password)                     # one password for sync and Cloud
   db_pw=$(new_password)
 
   step "Django project"      start_project "$id" "$url" "$tz" "$db_pw"  || return 1
   step "SYNC folder"         copy_sync "$src" "$url"                    || return 1
   step "database"            create_database                            || return 1
   step "site data"           load_data                                  || return 1
-  step "sync user"           set_linux_user "$id" "$sync_pw"            || return 1
+  step "sync user"           set_linux_user "$id" "$pw"                 || return 1
   step "permissions"         fix_permissions "$id"                      || return 1
-  step "Pwika Cloud user"    set_up_cloud "$id" "$url" "$admin_pw" "$first" "$last" "$email" || return 1
-  step "rsync"               set_rsync_entry "$id" "$sync_pw"           || return 1
+  step "Pwika Cloud user"    set_up_cloud "$id" "$url" "$pw" "$first" "$last" "$email" || return 1
+  step "rsync"               set_rsync_entry "$id" "$pw"                || return 1
   step "nginx & uWSGI"       serve_site "$id"                           || return 1
   step "https"               enable_https "$url"                        || return 1
-  step "signup email"        send_email "$lang" "$url" "$id" "$sync_pw" "$admin_pw" "$first" "$email"
+  step "signup email"        send_email "$lang" "$url" "$id" "$pw" "$first" "$email"
 
-  summary+=("$url"$'\t'"$id"$'\t'"$sync_pw"$'\t'"$admin_pw")
+  summary+=("$url"$'\t'"$id"$'\t'"$pw")
 }
 ##
 #———————————————————————————————————————— start_project(id url tz db_pw)
@@ -157,7 +156,7 @@ load_data(){
   ./manage.py collectstatic --noinput
 }
 ##
-#———————————————————————————————————————— set_up_cloud(id url admin_pw first last email)
+#———————————————————————————————————————— set_up_cloud(id url pw first last email)
 
 #   the values travel as environment variables (see required/site_setup.py)
 
@@ -184,10 +183,10 @@ enable_https(){
   certbot --nginx -d "$1" --non-interactive --redirect
 }
 ##
-#———————————————————————————————————————— send_email(lang url id sync_pw admin_pw first email)
+#———————————————————————————————————————— send_email(lang url id pw first email)
 
 send_email(){
-  LANGUAGE=$1 URL=$2 SITE_ID=$3 SYNC_PW=$4 ADMIN_PW=$5 FIRST_NAME=$6 EMAIL=$7 REPLY_TO=$reply_to \
+  LANGUAGE=$1 URL=$2 SITE_ID=$3 PASSWORD=$4 FIRST_NAME=$5 EMAIL=$6 REPLY_TO=$reply_to \
     python "$repo/send_signup.py"
 }
 ##
@@ -302,7 +301,7 @@ print_summary(){
   fi
 
   printf '\n  %s%d site(s) created%s\n\n' "$bold" "${#summary[@]}" "$normal"
-  printf '  %s\n' "url"$'\t'"ID"$'\t'"sync password"$'\t'"cloud password" "${summary[@]}" | column -t -s $'\t'
+  printf '  %s\n' "url"$'\t'"ID"$'\t'"password" "${summary[@]}" | column -t -s $'\t'
   printf '\n'
 }
 ##

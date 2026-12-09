@@ -15,7 +15,7 @@ Every site is a copy of an existing Pwika site — there is no such thing as a "
 
 - `create.sh` — creates sites from a few columns of the clients sheet, and emails each client their logins
 - `backup.sh` — saves every site's database as JSON
-- `reset-password.sh` — new passwords for a site, emailed to the client
+- `reset-password.sh` — a new password for a site, emailed to the client
 - `repair.sh` — puts back a site's file owners and permissions
 - `delete.sh` — deletes sites and everything that belongs to them
 - `send_signup.py` — the signup email, from `templates/` (English and French, HTML and plain text)
@@ -28,7 +28,7 @@ An [Akamai](https://cloud.linode.com) **Nanode** can handle up to **10 sites**.
 ### Installing on a Server
 
 Once, on each server:
-```
+```bash
 cd /opt
 git clone git@github.com:acswift/pwika-admin.git
 apt install bind9-dnsutils
@@ -37,7 +37,7 @@ echo "REPLY_TO=name@example.com" > /etc/pwika-admin.conf
 `bind9-dnsutils` provides `dig`, which create.sh uses to check DNS. `REPLY_TO` is where clients' answers to the signup email go.
 
 To update:
-```
+```bash
 git -C /opt/pwika-admin pull
 ```
 ---
@@ -57,7 +57,7 @@ create.sh asks every one of the domain's nameservers and won't start until they 
 #### 2. The Sites File
 
 One line per site, the cells separated by tabs — copying cells from the clients sheet gives exactly that:
-```
+```text
 EN	en.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
 FR	fr.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
 ```
@@ -69,18 +69,18 @@ FR	fr.pwika.com	Claude	Rains	mail@acswift.com	Europe/Paris
 6. time zone ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones))
 7. optional: a folder in `/opt` to copy instead of the default site, for a site moved from another server (see below)
 
-Names can have spaces and accents. Everything else is made by the script: the ID (see **User IDs & Passwords**) and three passwords.
+Names can have spaces and accents. Everything else is made by the script: the ID (see **User IDs & Passwords**), the client's password and the database password.
 
 ----
 #### 3. Run
 
-```
+```bash
 bash /opt/pwika-admin/create.sh sites.tsv
 ```
 For each site the script checks the line and the DNS, builds the site, gets its https certificate and sends the signup email. It ends with a table of the logins — they appear there and in the email, nowhere else.
 
 A site that already exists is left alone. To rebuild it from scratch, deleting its pages and database:
-```
+```bash
 bash /opt/pwika-admin/create.sh --replace sites.tsv
 ```
 What each step printed is in `/opt/logs/create.log`.
@@ -89,7 +89,7 @@ What each step printed is in `/opt/logs/create.log`.
 #### Moving a Site from Another Server
 
 On the old server, `backup.sh` saves the database. Copy the site's `SYNC` folder and its JSON to the new server, into one folder:
-```
+```bash
 rsync -aP root@OLD-SERVER:/home/example/SYNC/ /opt/SYNCEXAMPLE/
 scp root@OLD-SERVER:/opt/backups/DATE-VERSION/example.json /opt/SYNCEXAMPLE/
 ```
@@ -101,13 +101,13 @@ Remove any other JSON file from that folder, then put `SYNCEXAMPLE` in the 7th c
 
 ### Site Backup
 
-```
+```bash
 bash /opt/pwika-admin/backup.sh
 ```
 Saves every site on the server to `/opt/backups/[date]-[Pwika Cloud version]/[ID].json`, leaving out login sessions.
 
 It also deletes each site's old `support` user, which had the same password on every site. To get into a client's Pwika Cloud, set a password from the server instead:
-```
+```bash
 cd /home/ID
 /opt/venv/djangoEnv/bin/python manage.py changepassword ID
 ```
@@ -117,10 +117,10 @@ cd /home/ID
 
 ### Password Reset
 
-```
+```bash
 bash /opt/pwika-admin/reset-password.sh en.pwika.com EN
 ```
-Makes new sync and Pwika Cloud passwords and emails them, in English or French, to the site's Cloud user.
+Makes a new password, for sync and Pwika Cloud alike, and emails it, in English or French, to the site's Cloud user.
 
 The server keeps no readable copy of a Cloud password, only a hash, so a forgotten password is replaced, never looked up.
 
@@ -131,13 +131,13 @@ The server keeps no readable copy of a Cloud password, only a hash, so a forgott
 ### Site Repair
 
 When a user can't sync anymore, put back the file owners and permissions:
-```
+```bash
 bash /opt/pwika-admin/repair.sh en.pwika.com
 ```
 ### Site Deletion
 
 Delete the site's DNS record at [Linode](https://cloud.linode.com/domains/), make a backup, then:
-```
+```bash
 bash /opt/pwika-admin/delete.sh en.pwika.com
 ```
 It asks before deleting. The site's files, database, sync user, nginx and uWSGI configuration, rsync entry and certificate are all removed.
@@ -149,23 +149,23 @@ It asks before deleting. The site's files, database, sync user, nginx and uWSGI 
 ### Utilities
 
 List all groups:
-```
+```bash
 less /etc/group
 ```
 List all users:
-```
+```bash
 cut -d: -f1 /etc/passwd
 ```
 Get a users groups by typing:
-```
+```bash
 groups USERNAME
 ```
 Get a user's home directory by typing:
-```
+```bash
 getent passwd USERNAME
 ```
 Delete a group:
-```
+```bash
 groupdel GROUPNAME
 ```
 ---
@@ -175,6 +175,8 @@ groupdel GROUPNAME
 ### Passwords
 
 The scripts make every password the same way: 16 letters and digits, without the look-alikes `I l 1 O o 0`, from the kernel's secure random source (`new_password` in lib.sh).
+
+Each client gets **one password** for Pwika Sync, WinSCP and Pwika Cloud: people struggle with passwords enough as it is. A second password wouldn't protect much: anyone who can sync can already replace every file of the site.
 
 The rsync daemon reads sync passwords in plain text from `/etc/rsyncd.scrt`, so that file must be readable by root only — rsync refuses it otherwise. The other passwords are stored as hashes.
 
