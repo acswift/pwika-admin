@@ -1,8 +1,6 @@
 
 <!-- vim: set foldmethod=marker fmr=###,--- :-->
 
-*This repo contains sensitive information and must not be made public.*
-
 ![Pwika: SVG-based websites built in Adobe Illustrator][logo]
 
 [logo]: images/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
