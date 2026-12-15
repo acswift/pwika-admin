@@ -35,7 +35,7 @@ Notes:
 
 ### Sites
 
-A site sends from `noreply@` its **mail server** setting (`mail_srv`, in the site's Control settings). Set it to the server's name, `dns02.pwika.com`. When it's empty the site sends nothing.
+Sites send from `noreply@` the server's name, which Pwika Cloud reads from `/etc/mailname` (written by `install.sh`). There's nothing to set in the site. The recipient is the **email** setting of the site's section.
 
 ----------
 
