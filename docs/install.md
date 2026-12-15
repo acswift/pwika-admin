@@ -48,21 +48,21 @@ apt-get install -y git
 
 ### Installation
 
-Clone this repo on the server, `stable` or `beta`:
+Clone this repo on the server:
 ```
-git clone -b stable https://github.com/acswift/pwika-server.git /opt/server
+git clone https://github.com/acswift/pwika-server.git /opt/server
 ```
-Run [install.sh](install.sh) with three settings (takes about 4 minutes):
+Run [install.sh](install.sh) with its settings (takes about 4 minutes):
 ```
 cd /opt/server
-EMAIL=name+server+certbot@example.com DOMAIN=example.com CLOUD=stable ./install.sh
+EMAIL=name+server+certbot@example.com DOMAIN=example.com ./install.sh
 reboot
 ```
 | setting | meaning |
 |---|---|
 | `EMAIL` | used only by certbot: the contact address of the server's Let's Encrypt account |
 | `DOMAIN` | the domain Postfix sends mail as |
-| `CLOUD` | `stable` or `beta`: installs that branch of [Pwika Cloud](https://github.com/acswift/pwika-cloud) with pip<br>`maintain`: clones `beta` to `/opt/cloud` so changes can be pushed from the server (needs a deploy key, see Initial Build) |
+| `CLOUD` | optional<br>`main` (the default): installs [Pwika Cloud](https://github.com/acswift/pwika-cloud) with pip<br>`maintain`: clones it to `/opt/pwika-cloud` so changes can be pushed from the server (needs a deploy key, see Initial Build) |
 
 Everything here runs as root: logins are SSH-key only (password login stays on for the chrooted SFTP accounts).
 

@@ -8,14 +8,13 @@
 #
 #   run as root, from a clone of this repo:
 #
-#     EMAIL=name@example.com DOMAIN=example.com CLOUD=stable ./install.sh
+#     EMAIL=name@example.com DOMAIN=example.com ./install.sh
 #
 #   EMAIL   used only by certbot: the contact address of the Let's Encrypt account
 #   DOMAIN  the server's name, which it sends mail as: noreply@DOMAIN (see mail.md)
-#   CLOUD   which Pwika Cloud to install:
-#             stable    the stable branch, installed with pip
-#             beta      the beta branch, installed with pip
-#             maintain  a clone of beta in /opt/cloud that can be edited and
+#   CLOUD   how to install Pwika Cloud (optional):
+#             main      the main branch, installed with pip (the default)
+#             maintain  a clone in /opt/pwika-cloud that can be edited and
 #                       pushed (needs a deploy key, see README)
 #
 #   safe to run again after fixing a failure: every step checks first
@@ -76,9 +75,10 @@ check_settings(){
   [[ $EUID -eq 0 ]] || fail "run as root"
   [[ ${EMAIL:-} == *@* ]] || fail "EMAIL must be an email address"
   [[ -n ${DOMAIN:-} ]] || fail "DOMAIN is not set"
-  case ${CLOUD:-} in
-    stable|beta|maintain) ;;
-    *) fail "CLOUD must be stable, beta or maintain" ;;
+  CLOUD=${CLOUD:-main}
+  case $CLOUD in
+    main|maintain) ;;
+    *) fail "CLOUD must be main or maintain" ;;
   esac
   grep -q '^VERSION_ID="13"' /etc/os-release || fail "expects Debian 13"
 }
@@ -341,15 +341,15 @@ EOF
 
 install_cloud(){
   case $CLOUD in
-    stable|beta)
-      "$VENV/bin/pip" install "django-svija @ git+https://github.com/acswift/pwika-cloud.git@$CLOUD"
+    main)
+      "$VENV/bin/pip" install "django-svija @ git+https://github.com/acswift/pwika-cloud.git@main"
       ;;
     maintain)
-      if [[ ! -d /opt/cloud ]]; then
+      if [[ ! -d /opt/pwika-cloud ]]; then
         GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
-          git clone -b beta git@github.com:acswift/pwika-cloud.git /opt/cloud
+          git clone git@github.com:acswift/pwika-cloud.git /opt/pwika-cloud
       fi
-      "$VENV/bin/pip" install -e /opt/cloud
+      "$VENV/bin/pip" install -e /opt/pwika-cloud
       ;;
   esac
 }
