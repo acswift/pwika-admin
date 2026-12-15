@@ -153,11 +153,13 @@ create_database(){
 #———————————————————————————————————————— load_data
 
 #   the JSON brings its own content types, so Django's are emptied first
+#   --ignorenonexistent: an export from an older Pwika Cloud can contain
+#   models or fields that no longer exist (Control, before 2.4.0)
 
 load_data(){
   ./manage.py migrate --run-syncdb                    || return 1
   python contentTypes.py && rm contentTypes.py        || return 1
-  ./manage.py loaddata SYNC/*.json && rm -f SYNC/*.json || return 1
+  ./manage.py loaddata --ignorenonexistent SYNC/*.json && rm -f SYNC/*.json || return 1
   ./manage.py collectstatic --noinput
 }
 ##
