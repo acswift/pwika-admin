@@ -110,3 +110,5 @@ What each record is for, and how to test the mail: [mail.md](mail.md).
 
 Continue to [email setup](mail.md).
 
+To serve a few plain files without a Pwika site, see [static sites](static-site.md).
+
