@@ -16,7 +16,7 @@
 - start with blank Debian 13 image at [akamai](https://cloud.linode.com)  
   go to `•••` › `rebuild` to reinitialize an existing server
 - use `Shared CPU` / `Nanode 1GB`
-- get a password from [files.pwika.com/passwords](https://files.pwika.com/passwords)
+- choose a strong root password, for example one made by your password manager
 - don't include SSH keys
 - uncheck "Disk Encryption"
 - requires 1 minute to start up
@@ -109,4 +109,6 @@ What each record is for, and how to test the mail: [mail.md](mail.md).
 </details>
 
 Continue to [email setup](mail.md).
+
+To serve a few plain files without a Pwika site, see [static sites](static-site.md).
 
