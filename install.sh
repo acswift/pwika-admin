@@ -50,6 +50,7 @@ main(){
   step "rsync daemon";      set_up_rsync
   step "nginx";             set_up_nginx
   step "uwsgi";             set_up_uwsgi
+  step "log rotation";      set_up_log_rotation
   step "mail";              set_up_mail
   step "python venv";       make_venv
   step "pwika cloud";       install_cloud
@@ -121,7 +122,7 @@ install_packages(){
   echo "postfix postfix/mailname string $DOMAIN" | debconf-set-selections
 
   apt-get install -y \
-    git ufw rsync gettext \
+    git ufw rsync gettext logrotate \
     nginx certbot python3-certbot-nginx \
     uwsgi uwsgi-plugin-python3 \
     libpq-dev postgresql postgresql-contrib \
@@ -265,6 +266,15 @@ set_up_uwsgi(){
   cp "$REPO/uwsgi.service" /etc/systemd/system/
   systemctl daemon-reload
   systemctl enable uwsgi
+}
+##
+#———————————————————————————————————————— set_up_log_rotation
+#
+#   Debian's own rules only cover /var/log, and the sites log to /opt/logs
+#   logrotate ignores a file that others can write to, hence the mode
+
+set_up_log_rotation(){
+  install -m 644 -o root -g root "$REPO/logrotate.conf" /etc/logrotate.d/pwika
 }
 ##
 #———————————————————————————————————————— set_up_mail
