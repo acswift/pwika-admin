@@ -4,7 +4,11 @@
 
 [![lint and test](https://github.com/acswift/pwika-admin/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/acswift/pwika-admin/actions/workflows/lint.yml)
 
-Pwika Admin runs a server full of [Pwika](https://github.com/acswift/pwika) websites. One command takes a line from a spreadsheet and turns it into a working site, with its own database, HTTPS certificate and logins — then emails the client, in English or French.
+Pwika Admin is a set of command-line tools to manage [Pwika](https://github.com/acswift/pwika) websites on a specific server.
+
+Creating a new site is as easy as pasting a line from a spreadsheet: the script turns it into a working site, with its own database, HTTPS certificate and logins, then emails the client, in English or French.
+
+Sample output from a new site installation:
 
 ```text
   example.pwika.com
@@ -22,6 +26,11 @@ Pwika Admin runs a server full of [Pwika](https://github.com/acswift/pwika) webs
   ├── nginx & uWSGI ✓
   ├── https ✓
   ├── signup email ✓
+
+  1 site(s) created
+
+  url                ID       login emailed to
+  example.pwika.com  example  client@example.com
 ```
 
 ## What's Inside
@@ -72,10 +81,11 @@ Create an `A` record for the site that points to the server, but no `AAAA` recor
 
 ### 2. Write the Sites File
 
-`sites.tsv` has one line per site, with tabs between the cells, which is what you get by copying cells from a spreadsheet:
+The sites file is a text file with one line per site, and tabs between the cells, which is what you get by copying cells from a spreadsheet. It can have any name: here, it's `sites.tsv`.
 
 ```text
 EN	example.pwika.com	Paul	Rodgers	client@example.com	Europe/Paris
+FR	fr.pwika.com	Paul	Rodgers	client@example.com	Europe/Paris	SOURCESYNC
 ```
 
 1. language, `EN` or `FR`: chooses the default site and the language of the email
@@ -84,7 +94,7 @@ EN	example.pwika.com	Paul	Rodgers	client@example.com	Europe/Paris
 4. last name (can be empty)
 5. email address
 6. [time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
-7. optional: a folder in `/opt` to copy instead of the default site
+7. optional: a folder in `/opt` to copy instead of the default site. It holds the contents of the site's `SYNC` folder and exactly one `.json` file, its database saved by `backup.sh`: see [Moving a Site from Another Server](#moving-a-site-from-another-server)
 
 Every site starts as a copy of another one. New clients get a default site from [pwika-sites](https://github.com/acswift/pwika-sites), which is downloaded automatically.
 
@@ -94,7 +104,7 @@ Every site starts as a copy of another one. New clients get a default site from 
 bash /opt/pwika-admin/create.sh sites.tsv
 ```
 
-It ends with a table of the new logins: they're only shown there and in the email. The details of each step are in `/opt/logs/create.log`.
+It ends with a list of the new sites. Each client's password is only in the email they receive. The details of each step are in `/opt/logs/create.log`.
 
 A site that already exists is left alone. To delete it and start again:
 
@@ -104,14 +114,14 @@ bash /opt/pwika-admin/create.sh --replace sites.tsv
 
 ### Moving a Site from Another Server
 
-Run `backup.sh` on the old server. Then, on the new one, copy the site's `SYNC` folder and its JSON file into the same folder:
+Run `backup.sh` on the old server. Then, on the new one, make a copy of the site's `SYNC` folder in `/opt`, and put the JSON file inside that copy:
 
 ```bash
-rsync -aP root@OLD-SERVER:/home/example/SYNC/ /opt/SYNCEXAMPLE/
-scp root@OLD-SERVER:/opt/backups/DATE-VERSION/example.json /opt/SYNCEXAMPLE/
+rsync -aP root@OLD-SERVER:/home/example/SYNC/ /opt/SOURCESYNC/
+scp root@OLD-SERVER:/opt/backups/DATE-VERSION/example.json /opt/SOURCESYNC/
 ```
 
-Remove any other JSON file from that folder, and put `SYNCEXAMPLE` in the 7th column of the sites file.
+Remove any other JSON file from that folder, and put `SOURCESYNC` in the 7th column of the sites file.
 
 ## Looking After Sites
 
