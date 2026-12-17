@@ -15,7 +15,7 @@ Sample output from a new site installation:
   login ID & home folder: example
   DNS A record confirmed
   source files: /opt/pwika-sites/en-source/SYNC
-  ├── Django project ✓
+  ┌── Django project ✓
   ├── SYNC folder ✓
   ├── database ✓
   ├── site data ✓
@@ -25,7 +25,7 @@ Sample output from a new site installation:
   ├── rsync daemon ✓
   ├── nginx & uWSGI ✓
   ├── https ✓
-  ├── signup email ✓
+  └── signup email ✓
 
   1 site(s) created
 
