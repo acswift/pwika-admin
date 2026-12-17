@@ -64,7 +64,7 @@ main(){
 
 create_site(){
   local lang=${1^^} url=${2,,} first=$3 last=$4 email=$5 tz=$6 source=$7
-  local id src pw db_pw
+  local id src pw db_pw sent=$email
 
   printf '\n  %s%s%s\n' "$bold" "$url" "$normal"
 
@@ -104,9 +104,9 @@ create_site(){
   step "rsync daemon"        set_rsync_entry "$id" "$pw"                || return 1
   step "nginx & uWSGI"       serve_site "$id"                           || return 1
   step "https"               enable_https "$url"                        || return 1
-  step "signup email"        send_email "$lang" "$url" "$id" "$pw" "$first" "$email"
+  step "signup email"        send_email "$lang" "$url" "$id" "$pw" "$first" "$email" || sent="not sent: use reset-password.sh"
 
-  summary+=("$url"$'\t'"$id"$'\t'"$pw")
+  summary+=("$url"$'\t'"$id"$'\t'"$sent")
 }
 ##
 #———————————————————————————————————————— start_project(id url tz db_pw)
@@ -311,7 +311,7 @@ print_summary(){
   fi
 
   printf '\n  %s%d site(s) created%s\n\n' "$bold" "${#summary[@]}" "$normal"
-  printf '  %s\n' "url"$'\t'"ID"$'\t'"password" "${summary[@]}" | column -t -s $'\t'
+  printf '  %s\n' "url"$'\t'"ID"$'\t'"login emailed to" "${summary[@]}" | column -t -s $'\t'
   printf '\n'
 }
 ##

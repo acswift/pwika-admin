@@ -51,10 +51,9 @@ main(){
      FIRST_NAME=$first EMAIL=$email REPLY_TO=$reply_to python "$repo/send_signup.py"; then
     say "emailed to $email"
   else
-    fail "the email didn't go out — send it by hand"
+    fail "the email didn't go out — run this again once the mail works"
+    exit 1
   fi
-
-  printf '\n  password: %s\n\n' "$pw"
 }
 ##
 
