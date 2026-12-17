@@ -19,6 +19,14 @@ The website runs as the same Linux user as the client's login, so the client cou
 
 `settings.py` can only be read by root and the web server (`640 root:www-data`).
 
+## Restarting a Site
+
+uWSGI doesn't notice changes to a site's Python files, such as `settings.py`. To restart the site:
+
+```bash
+touch /etc/uwsgi/sites/ID.ini
+```
+
 ## Older Sites
 
 Before version 0.3.0, everything was in `/home/ID`. `repair.sh` moves those sites to the new layout.
