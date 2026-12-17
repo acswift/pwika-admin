@@ -56,8 +56,8 @@ create.sh asks every one of the domain's nameservers and won't start until they 
 
 One line per site, the cells separated by tabs — copying cells from the clients sheet gives exactly that:
 ```text
-EN	en.pwika.com	Claude	Rains	client@example.com	Europe/Paris
-FR	fr.pwika.com	Claude	Rains	client@example.com	Europe/Paris
+EN	en.pwika.com	Paul	Rodgers	client@example.com	Europe/Paris
+FR	fr.pwika.com	Paul	Rodgers	client@example.com	Europe/Paris
 ```
 1. langue: `EN` or `FR`, for the default site and the email
 2. URL, without `https://`
