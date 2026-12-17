@@ -54,7 +54,7 @@ They share the functions in `lib.sh`. The email is built by `send_signup.py` fro
 
 ## Installing
 
-The server has to be set up with [pwika-server](https://github.com/acswift/pwika-server) first. A site uses about 65 MB of memory when it's quiet, and 170 MB when it's busy, so a server with 2 GB has room for about 10 sites.
+The server has to be set up with [pwika-server](https://github.com/acswift/pwika-server) first.
 
 On the server, as root:
 
@@ -72,6 +72,12 @@ To update the scripts:
 ```bash
 git -C /opt/pwika-admin pull
 ```
+
+### How Much a Server Can Handle
+
+A small server, with 2 GB of memory and one processor, has room for about 10 sites and can build roughly 500 pages per minute. Beyond that, visitors start to wait.
+
+It makes little difference whether the visits go to one site or are spread over all of them, because they share the same processor. Memory is what limits the number of sites: each one uses about 65 MB when it's quiet, and 170 MB when it's busy.
 
 ## Creating Sites
 
