@@ -197,6 +197,12 @@ fix_permissions(){
 teardown_site(){
   local id=$1 url=$2
 
+  # an empty ID, or "/", would delete everything in /home
+  if [[ ! $id =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]]; then
+    fail "'$id' is not a site ID: nothing deleted"
+    exit 1
+  fi
+
   rm -f "/etc/uwsgi/sites/$id.ini"
   rm -f "/etc/nginx/sites-available/$id" "/etc/nginx/sites-enabled/$id"
   sleep 2
