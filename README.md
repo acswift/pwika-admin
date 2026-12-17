@@ -20,7 +20,7 @@ Every site is a copy of an existing Pwika site — there is no such thing as a "
 - `delete.sh` — deletes sites and everything that belongs to them
 - `send_signup.py` — the signup email, from `templates/` (English and French, HTML and plain text)
 - `lib.sh` — the functions they share
-- `tests/` — checks that run on a Mac: `bash tests/test-site-id.sh`, `bash tests/test-obscurify.sh` (needs node)
+- `tests/` — checks that run on a Mac: `bash tests/test-site-id.sh`, `bash tests/test-teardown.sh`, `bash tests/test-obscurify.sh` (needs node)
 
 An [Akamai](https://cloud.linode.com) **Nanode** can handle up to **10 sites**.
 
