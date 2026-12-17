@@ -25,6 +25,7 @@ main(){
     exit 1
   fi
 
+  # shellcheck source=/dev/null
   source "$venv/bin/activate"
 
   local id pw first email

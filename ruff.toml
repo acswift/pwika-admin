@@ -1,0 +1,3 @@
+# templates, not programs: create.sh fills in their placeholders (django_proj*),
+# then runs them or adds them to the files Django generates
+extend-exclude = ["required/contentTypes.py", "required/settings.py", "required/urls.py"]

@@ -9,6 +9,7 @@
 #   so a name like O'Brien is only ever data
 
 import os
+
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
 from svija.models import Robots, Settings

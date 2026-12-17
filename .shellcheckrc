@@ -1,0 +1,3 @@
+# follow lib.sh, sourced from the folder of each script
+source-path=SCRIPTDIR
+external-sources=true

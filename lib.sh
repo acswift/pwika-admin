@@ -32,7 +32,9 @@ sites=/srv/pwika
 
 reply_to=''
 if [[ -r /etc/pwika-admin.conf ]]; then
+  # shellcheck source=/dev/null
   source /etc/pwika-admin.conf
+  # shellcheck disable=SC2034 # used by create.sh and reset-password.sh
   reply_to=${REPLY_TO:-}
 fi
 
@@ -104,7 +106,7 @@ dns_ready(){
   ip=$(server_ip)
   zone=$url
 
-  while [[ $zone == *.*.* ]] && [[ -z $(dig +short NS "$zone" | grep '\.$') ]]; do
+  while [[ $zone == *.*.* ]] && ! dig +short NS "$zone" | grep -q '\.$'; do
     zone=${zone#*.}
   done
 
@@ -202,7 +204,7 @@ teardown_site(){
   id -u "$id" > /dev/null 2>&1 && { userdel "$id" || fail "userdel $id failed: run delete.sh again"; }
   getent group "$id" > /dev/null && groupdel "$id" 2> /dev/null
 
-  rm -rf "/home/$id" "${sites:?}/$id" "/opt/logs/$id"
+  rm -rf "/home/${id:?}" "${sites:?}/$id" "/opt/logs/$id"
   certbot delete --cert-name "$url" --non-interactive > /dev/null 2>&1
 
   remove_rsync_entry "$id"
@@ -281,7 +283,7 @@ find_site_id(){
     printf '%s\n' "$arg"
     return
   fi
-  file=$(grep -lE "server_name[^;]*[[:space:]]$arg[[:space:];]" /etc/nginx/sites-available/* 2> /dev/null | head -n 1)
+  file=$(grep -lE "server_name[^;]*[[:space:]]${arg}[[:space:];]" /etc/nginx/sites-available/* 2> /dev/null | head -n 1)
   if [[ -n $file ]]; then
     basename "$file"
   else
