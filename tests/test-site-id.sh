@@ -4,7 +4,7 @@
 
 #:::::::::::::::::::::::::::::::::::::::: test-site-id.sh
 
-#   checks site_id() in lib.sh against the table in the README
+#   checks site_id() in lib.sh against the table in docs/ids-and-passwords.md
 #   run from anywhere: bash tests/test-site-id.sh
 
 source "$(dirname "$0")/../lib.sh"
