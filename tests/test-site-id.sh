@@ -17,20 +17,20 @@ failures=0
 #   in main(), which the last line of the file runs
 
 main(){
-  expect victoriaskov.com                  victoriaskov
-  expect www.victoriaskov.com              victoriaskov
+  expect example.com                       example
+  expect www.example.com                   example
   expect pwika.com                         pwika
   expect en.pwika.com                      pwikaen
   expect fr.pwika.com                      pwikafr
-  expect amen.svija.site                   amen
+  expect cafe.svija.site                   cafe
   expect abc.svija.site                    pwikaabc
-  expect trail2lhers.svija.site            trail2lhers
-  expect photo-club-de-bierne.svija.site   photoclubdebierne
-  expect artprintech.svija.live            artprintech
-  expect 2024design.svija.site             pwika2024design
+  expect example2site.svija.site           example2site
+  expect my-example-site.svija.site        myexamplesite
+  expect example.svija.live                example
+  expect 2024example.svija.site            pwika2024example
   expect shop.example.com                  shopexample
   expect example.co.uk                     example
-  expect Denis-Design.COM                  denisdesign
+  expect My-Example.COM                    myexample
 
   summary
 }
