@@ -12,9 +12,9 @@ Sample output from a new site installation:
 
 ```text
   example.pwika.com
-  ID: example
-  DNS points here
-  source: /opt/pwika-sites/en-source/SYNC
+  login ID & home folder: example
+  DNS A record confirmed
+  source files: /opt/pwika-sites/en-source/SYNC
   ├── Django project ✓
   ├── SYNC folder ✓
   ├── database ✓
@@ -22,7 +22,7 @@ Sample output from a new site installation:
   ├── sync user ✓
   ├── permissions ✓
   ├── Pwika Cloud user ✓
-  ├── rsync ✓
+  ├── rsync daemon ✓
   ├── nginx & uWSGI ✓
   ├── https ✓
   ├── signup email ✓
