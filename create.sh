@@ -94,17 +94,17 @@ create_site(){
   pw=$(new_password)                     # one password for sync and Cloud
   db_pw=$(new_password)
 
-  step "Django project"      start_project "$id" "$url" "$tz" "$db_pw"  || return 1
-  step "SYNC folder"         copy_sync "$src" "$url"                    || return 1
-  step "database"            create_database                            || return 1
-  step "site data"           load_data                                  || return 1
-  step "sync user"           set_linux_user "$id" "$pw"                 || return 1
-  step "permissions"         fix_permissions "$id"                      || return 1
-  step "Pwika Cloud user"    set_up_cloud "$id" "$url" "$pw" "$first" "$last" "$email" || return 1
-  step "rsync daemon"        set_rsync_entry "$id" "$pw"                || return 1
-  step "nginx & uWSGI"       serve_site "$id"                           || return 1
-  step "https"               enable_https "$url"                        || return 1
-  step "signup email"        send_email "$lang" "$url" "$id" "$pw" "$first" "$email" || sent="not sent: use reset-password.sh"
+  step ┌ "Django project"      start_project "$id" "$url" "$tz" "$db_pw"  || return 1
+  step ├ "SYNC folder"         copy_sync "$src" "$url"                    || return 1
+  step ├ "database"            create_database                            || return 1
+  step ├ "site data"           load_data                                  || return 1
+  step ├ "sync user"           set_linux_user "$id" "$pw"                 || return 1
+  step ├ "permissions"         fix_permissions "$id"                      || return 1
+  step ├ "Pwika Cloud user"    set_up_cloud "$id" "$url" "$pw" "$first" "$last" "$email" || return 1
+  step ├ "rsync daemon"        set_rsync_entry "$id" "$pw"                || return 1
+  step ├ "nginx & uWSGI"       serve_site "$id"                           || return 1
+  step ├ "https"               enable_https "$url"                        || return 1
+  step └ "signup email"        send_email "$lang" "$url" "$id" "$pw" "$first" "$email" || sent="not sent: use reset-password.sh"
 
   summary+=("$url"$'\t'"$id"$'\t'"$sent")
 }
@@ -281,13 +281,14 @@ source_folder(){
   printf '%s\n' "$folder"
 }
 ##
-#———————————————————————————————————————— step(name command...)
+#———————————————————————————————————————— step(corner name command...)
 
 #   runs one step, its output going to the log; stops the site on failure
+#   corner is ┌ for the first step, └ for the last, ├ for the others
 
 step(){
-  local name=$1; shift
-  printf '  ├── %s' "$name"
+  local corner=$1 name=$2; shift 2
+  printf '  %s── %s' "$corner" "$name"
   printf '\n\n===== %s · %s\n' "$(date '+%F %T')" "$name" >> "$log"
 
   if "$@" >> "$log" 2>&1; then
