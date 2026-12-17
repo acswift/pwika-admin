@@ -10,7 +10,7 @@
 #———————————————————————————————————————— settings
 
 #   a site on one of these domains is a "Pwika site": its ID comes from
-#   the subdomain (README › How the ID Is Made from the URL)
+#   the subdomain (see docs/ids-and-passwords.md)
 
 pwika_domains=(pwika.com pwika.site svija.site svija.live svija.com)
 
