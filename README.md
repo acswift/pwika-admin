@@ -8,30 +8,9 @@ Pwika Admin is a set of command-line tools to manage [Pwika](https://github.com/
 
 Creating a new site is as easy as pasting a line from a spreadsheet: the script turns it into a working site, with its own database, HTTPS certificate and logins, then emails the client, in English or French.
 
-Sample output from a new site installation:
+Creating a site:
 
-```text
-  example.pwika.com
-  login ID & home folder: example
-  DNS A record confirmed
-  source files: /opt/pwika-sites/en-source/SYNC
-  ┌── Django project ✓
-  ├── SYNC folder ✓
-  ├── database ✓
-  ├── site data ✓
-  ├── sync user ✓
-  ├── permissions ✓
-  ├── Pwika Cloud user ✓
-  ├── rsync daemon ✓
-  ├── nginx & uWSGI ✓
-  ├── https ✓
-  └── signup email ✓
-
-  1 site(s) created
-
-  url                ID       login emailed to
-  example.pwika.com  example  client@example.com
-```
+![Output of create.sh: each step of the installation is checked off, then a table shows the new site's address and ID, and where the login was emailed](https://files.pwika.com/images/pwika-admin/create-site.png)
 
 ## What's Inside
 
