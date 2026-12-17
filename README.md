@@ -45,7 +45,7 @@ They share the functions in `lib.sh`. The email is built by `send_signup.py` fro
 
 ## Installing
 
-The server has to be set up with [pwika-server](https://github.com/acswift/pwika-server) first. The smallest one at [Akamai](https://cloud.linode.com), a Nanode, can handle up to 10 sites.
+The server has to be set up with [pwika-server](https://github.com/acswift/pwika-server) first. Each site uses about 200 MB of memory, even without visitors: a server with 2 GB runs 5 sites comfortably. Using less is the subject of [issue #15](https://github.com/acswift/pwika-admin/issues/15).
 
 On the server, as root:
 
