@@ -19,6 +19,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 main(){
   [[ $EUID == 0 ]] || { fail "run as root"; exit 1; }
+  # shellcheck source=/dev/null
   source "$venv/bin/activate"
 
   local folder id count=0

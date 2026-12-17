@@ -34,6 +34,7 @@ summary=()
 main(){
   read_arguments "$@" || exit 1
   check_requirements || exit 1
+  # shellcheck source=/dev/null
   source "$venv/bin/activate"
 
   printf '\n  log: %s\n' "$log"
@@ -138,7 +139,7 @@ copy_sync(){
   local src=$1 url=$2 id
   id=$(basename "$PWD")
   mkdir -p "/home/$id"
-  cp -r "$src" "/home/$id/SYNC" && cp -r "$src" ./RESET || return 1
+  cp -R "$src" "/home/$id/SYNC" && cp -R "$src" ./RESET || return 1
   ln -sfn "/home/$id/SYNC" ./SYNC
   echo -n "Site Creator" > SYNC/.last            # works around a bug in Sync
   echo -n "$url" > SYNC/SYSTEM/Synchronization/URL.txt
@@ -243,7 +244,9 @@ check_line(){
   [[ -f /usr/share/zoneinfo/$5 ]]     || problems+=("'$5' is not a time zone")
 
   if (( ${#problems[@]} )); then
-    fail "$2: $(IFS=';'; echo "${problems[*]}" | sed 's/;/; /g')"
+    local list
+    printf -v list '; %s' "${problems[@]}"
+    fail "$2: ${list:2}"
     return 1
   fi
 }
