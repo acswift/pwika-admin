@@ -71,13 +71,13 @@ create_site(){
   check_line "$lang" "$url" "$first" "$email" "$tz" || return 1
 
   id=$(usable_id "$(site_id "$url")")
-  say "ID: $id"
+  say "login ID & home folder: $id"
 
   if ! dns_ready "$url"; then
     fail "$url: DNS isn't ready on every nameserver — try again in a few minutes"
     return 1
   fi
-  say "DNS points here"
+  say "DNS A record confirmed"
 
   if site_exists "$id"; then
     if [[ $replace != yes ]]; then
@@ -89,7 +89,7 @@ create_site(){
   teardown_site "$id" "$url" >> "$log" 2>&1
 
   src=$(source_folder "$lang" "$source") || return 1
-  say "source: $src"
+  say "source files: $src"
 
   pw=$(new_password)                     # one password for sync and Cloud
   db_pw=$(new_password)
@@ -101,7 +101,7 @@ create_site(){
   step "sync user"           set_linux_user "$id" "$pw"                 || return 1
   step "permissions"         fix_permissions "$id"                      || return 1
   step "Pwika Cloud user"    set_up_cloud "$id" "$url" "$pw" "$first" "$last" "$email" || return 1
-  step "rsync"               set_rsync_entry "$id" "$pw"                || return 1
+  step "rsync daemon"        set_rsync_entry "$id" "$pw"                || return 1
   step "nginx & uWSGI"       serve_site "$id"                           || return 1
   step "https"               enable_https "$url"                        || return 1
   step "signup email"        send_email "$lang" "$url" "$id" "$pw" "$first" "$email"
