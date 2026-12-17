@@ -7,6 +7,8 @@
 
 ### Pwika Site Management
 
+[![lint and test](https://github.com/acswift/pwika-admin/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/acswift/pwika-admin/actions/workflows/lint.yml)
+
 Scripts that create, back up, repair and delete Pwika sites on a server set up with [pwika-server](https://github.com/acswift/pwika-server).
 
 Every site is a copy of an existing Pwika site — there is no such thing as a "blank" one. New clients get one of the default sites from [pwika-sites](https://github.com/acswift/pwika-sites), in English or French.
