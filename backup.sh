@@ -45,16 +45,4 @@ back_up_site() {
   ./manage.py dumpdata --exclude sessions --indent 2 > "$folder/$id.json" 2> /dev/null
 }
 
-# every site, in $sites or (old layout) in /home
-all_sites() {
-  local dir
-  for dir in "$sites"/*/ /home/*/; do
-    [[ -f $dir/manage.py ]] && basename "$dir"
-  done | sort -u
-}
-
-cloud_version() {
-  pip show django-svija 2> /dev/null | awk '/^Version:/ { print $2 }'
-}
-
 main "$@"

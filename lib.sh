@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# functions shared by create.sh, delete.sh, backup.sh, repair.sh
-# and reset-password.sh — sourced by them, never run on its own
+# functions shared by create.sh, delete.sh, backup.sh, repair.sh,
+# reset-password.sh and update.sh — sourced by them, never run on its own
 
 # a site on one of these domains is a "Pwika site": its ID comes from
 # the subdomain (see docs/ids-and-passwords.md)
@@ -251,6 +251,18 @@ find_site_id() {
 }
 
 site_exists() { [[ -n $(project_dir "$1") ]]; }
+
+# every site, in $sites or (old layout) in /home
+all_sites() {
+  local dir
+  for dir in "$sites"/*/ /home/*/; do
+    [[ -f $dir/manage.py ]] && basename "$dir"
+  done | sort -u
+}
+
+cloud_version() {
+  pip show django-svija 2> /dev/null | awk '/^Version:/ { print $2 }'
+}
 
 # where the site's Django project is: $sites/ID, or /home/ID on a
 # server that still has the old layout
