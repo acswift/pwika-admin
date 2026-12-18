@@ -30,40 +30,23 @@ main() {
   check_settings
   exec > >(tee -a "$LOG") 2>&1
 
-  step "locale"
-  set_locale
-  step "time zone"
-  set_time_zone
-  step "upgrade"
-  upgrade_system
-  step "packages"
-  install_packages
-  step "limited user"
-  add_limited_user
-  step "firewall"
-  set_up_firewall
-  step "certbot"
-  register_certbot
-  step "certificate keys"
-  set_key_type
-  step "sftp"
-  set_up_sftp
-  step "ssh keys only"
-  require_ssh_keys
-  step "rsync daemon"
-  set_up_rsync
-  step "nginx"
-  set_up_nginx
-  step "uwsgi"
-  set_up_uwsgi
-  step "log rotation"
-  set_up_log_rotation
-  step "mail"
-  set_up_mail
-  step "python venv"
-  make_venv
-  step "pwika cloud"
-  install_cloud
+  step "locale" set_locale
+  step "time zone" set_time_zone
+  step "upgrade" upgrade_system
+  step "packages" install_packages
+  step "limited user" add_limited_user
+  step "firewall" set_up_firewall
+  step "certbot" register_certbot
+  step "certificate keys" set_key_type
+  step "sftp" set_up_sftp
+  step "ssh keys only" require_ssh_keys
+  step "rsync daemon" set_up_rsync
+  step "nginx" set_up_nginx
+  step "uwsgi" set_up_uwsgi
+  step "log rotation" set_up_log_rotation
+  step "mail" set_up_mail
+  step "python venv" make_venv
+  step "pwika cloud" install_cloud
 
   step "done"
   echo "DKIM record to add to DNS (see mail.md):"
@@ -330,8 +313,12 @@ dkim_record() {
   grep -o '"[^"]*"' "/etc/dkimkeys/$(selector).txt" | tr -d '"\n'
 }
 
+# prints the step's heading, then runs its function, if there is one
 step() {
   printf '\n———————————————————— %s\n\n' "$1"
+  if (($# > 1)); then
+    "$2"
+  fi
 }
 
 fail() {
