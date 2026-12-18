@@ -112,3 +112,8 @@ Continue to [email setup](mail.md).
 
 To serve a few plain files without a Pwika site, see [static sites](static-site.md).
 
+---
+### License
+
+Copyright (c) Andrew Swift — [GNU AGPL v3](LICENSE) or later.
+
