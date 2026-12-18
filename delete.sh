@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
 
-# vim: set foldmethod=marker fmr=#——,## :
-
-#:::::::::::::::::::::::::::::::::::::::: delete.sh
-
-#   deletes sites and everything that belongs to them: files, database,
-#   sync user, nginx and uWSGI configuration, rsync entry, certificate
+# deletes sites and everything that belongs to them: files, database,
+# sync user, nginx and uWSGI configuration, rsync entry, certificate
 #
-#     bash /opt/pwika-admin/delete.sh en.pwika.com fr.pwika.com
+#   bash /opt/pwika-admin/delete.sh en.pwika.com fr.pwika.com
 #
-#   take a backup first (backup.sh): nothing here can be undone
+# take a backup first (backup.sh): nothing here can be undone
 
 # run it with bash: sourced, its cd and exit would land in your own shell
 [[ ${BASH_SOURCE[0]} == "$0" ]] || {
@@ -19,11 +15,13 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-#:::::::::::::::::::::::::::::::::::::::: functionality
-
-main(){
-  [[ $EUID == 0 ]] || { fail "run as root"; exit 1; }
-  (( $# )) || { fail "usage: bash delete.sh URL [URL…]"; exit 1; }
+main() {
+  [[ $EUID == 0 ]] || {
+    fail "run as root"; exit 1
+  }
+  (($#)) || {
+    fail "usage: bash delete.sh URL [URL…]"; exit 1
+  }
 
   list_sites "$@"
   confirm || exit 1
@@ -38,13 +36,8 @@ main(){
   systemctl restart rsync
   printf '\n'
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: sub-functions
-
-#———————————————————————————————————————— list_sites(urls...)
-
-list_sites(){
+list_sites() {
   local url id
   printf '\n  %sto delete:%s\n\n' "$bold" "$normal"
   for url in "$@"; do
@@ -56,19 +49,13 @@ list_sites(){
     fi
   done
 }
-##
-#———————————————————————————————————————— confirm
 
-confirm(){
+confirm() {
   local answer
   printf '\n  delete these sites for good (y/n)? '
   read -r -n1 answer
   printf '\n'
   [[ $answer == y ]]
 }
-##
 
 main "$@"
-
-#:::::::::::::::::::::::::::::::::::::::: fin
-

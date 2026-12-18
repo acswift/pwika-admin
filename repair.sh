@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
 
-# vim: set foldmethod=marker fmr=#——,## :
-
-#:::::::::::::::::::::::::::::::::::::::: repair.sh
-
-#   puts back the owners and permissions of a site's files, for when
-#   a user can't sync anymore; a site still in the old layout (all in
-#   /home/ID) is moved first
+# puts back the owners and permissions of a site's files, for when
+# a user can't sync anymore; a site still in the old layout (all in
+# /home/ID) is moved first
 #
-#     bash /opt/pwika-admin/repair.sh en.pwika.com
+#   bash /opt/pwika-admin/repair.sh en.pwika.com
 
 # run it with bash: sourced, its cd and exit would land in your own shell
 [[ ${BASH_SOURCE[0]} == "$0" ]] || {
@@ -18,11 +14,13 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-#:::::::::::::::::::::::::::::::::::::::: functionality
-
-main(){
-  [[ $EUID == 0 ]] || { fail "run as root"; exit 1; }
-  (( $# )) || { fail "usage: bash repair.sh URL [URL…]"; exit 1; }
+main() {
+  [[ $EUID == 0 ]] || {
+    fail "run as root"; exit 1
+  }
+  (($#)) || {
+    fail "usage: bash repair.sh URL [URL…]"; exit 1
+  }
 
   local url id
   for url in "$@"; do
@@ -36,11 +34,7 @@ main(){
     say "$url repaired"
   done
   systemctl reload nginx
-  touch /etc/uwsgi/sites/*.ini         # uWSGI restarts each site in its new folder
+  touch /etc/uwsgi/sites/*.ini # uWSGI restarts each site in its new folder
 }
-##
 
 main "$@"
-
-#:::::::::::::::::::::::::::::::::::::::: fin
-
