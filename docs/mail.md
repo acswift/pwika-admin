@@ -72,4 +72,4 @@ timeout 5 bash -c '</dev/tcp/gmail-smtp-in.l.google.com/25' && echo open || echo
 
 ## Changing the Server's Name
 
-Run install.sh again with the new `DOMAIN`. It renames the server, updates Postfix and OpenDKIM, and makes a key for the new selector. Then add the new DNS records and update the sites' mail server setting.
+Run install.sh again with the new `DOMAIN`. It renames the server, updates Postfix and OpenDKIM, and makes a key for the new selector. Then add the new DNS records.
