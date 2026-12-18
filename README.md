@@ -19,6 +19,7 @@ Creating a site:
 | `install.sh` | turns a fresh Debian 13 server into a host for Pwika sites |
 | `create.sh` | creates sites, and emails each client their login |
 | `backup.sh` | saves every site's database as JSON |
+| `update.sh` | updates Pwika Cloud, then every site on the server |
 | `reset-password.sh` | makes a new password for a site, and emails it to the client |
 | `repair.sh` | puts back the owners and permissions of a site's files |
 | `delete.sh` | deletes sites, and everything that belongs to them |
@@ -116,6 +117,16 @@ bash /opt/pwika-admin/backup.sh
 ```
 
 This saves each site's database in `/opt/backups/DATE-VERSION/ID.json`, where `VERSION` is the version of Pwika Cloud. Login sessions are left out, and the `support` account that older sites had is removed.
+
+### Update
+
+When a new version of [Pwika Cloud](https://github.com/acswift/pwika-cloud) is out, make a backup, then:
+
+```bash
+bash /opt/pwika-admin/update.sh
+```
+
+This updates Pwika Cloud, then runs each site's database migrations, copies its static files and restarts it. The details of each step are in `/opt/logs/update.log`.
 
 ### Reset a Password
 
