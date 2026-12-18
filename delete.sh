@@ -11,6 +11,12 @@
 #
 #   take a backup first (backup.sh): nothing here can be undone
 
+# run it with bash: sourced, its cd and exit would land in your own shell
+[[ ${BASH_SOURCE[0]} == "$0" ]] || {
+  echo "run it with bash, not source" >&2
+  return 1
+}
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 #:::::::::::::::::::::::::::::::::::::::: functionality

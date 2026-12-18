@@ -9,6 +9,12 @@
 # leaves login sessions out of the backup: a site rebuilt from it
 # must not inherit anyone's login
 
+# run it with bash: sourced, its cd and exit would land in your own shell
+[[ ${BASH_SOURCE[0]} == "$0" ]] || {
+  echo "run it with bash, not source" >&2
+  return 1
+}
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 main() {

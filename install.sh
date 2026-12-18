@@ -15,6 +15,12 @@
 #
 # safe to run again after fixing a failure: every step checks first
 
+# run it with bash: sourced, its cd and exit would land in your own shell
+[[ ${BASH_SOURCE[0]} == "$0" ]] || {
+  echo "run it with bash, not source" >&2
+  return 1
+}
+
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

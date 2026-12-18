@@ -9,6 +9,12 @@
 # (CLOUD=maintain) is pulled, otherwise the main branch is installed again;
 # the details go to /opt/logs/update.log
 
+# run it with bash: sourced, its cd and exit would land in your own shell
+[[ ${BASH_SOURCE[0]} == "$0" ]] || {
+  echo "run it with bash, not source" >&2
+  return 1
+}
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 log=/opt/logs/update.log
