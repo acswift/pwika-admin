@@ -202,7 +202,7 @@ EOF
 set_up_nginx() {
   sed -i 's/sendfile on;/sendfile off;/' /etc/nginx/nginx.conf
 
-  cp "$REPO/remove-www" /etc/nginx/sites-available/
+  cp "$REPO/required/remove-www" /etc/nginx/sites-available/
   ln -sf /etc/nginx/sites-available/remove-www /etc/nginx/sites-enabled/
   rm -f /etc/nginx/sites-enabled/default
 
@@ -213,7 +213,7 @@ set_up_nginx() {
 # emperor mode: one uwsgi runs every site it finds in /etc/uwsgi/sites
 set_up_uwsgi() {
   mkdir -p /etc/uwsgi/sites /opt/logs
-  cp "$REPO/uwsgi.service" /etc/systemd/system/
+  cp "$REPO/required/uwsgi.service" /etc/systemd/system/
   systemctl daemon-reload
   systemctl enable uwsgi
 }
@@ -221,7 +221,7 @@ set_up_uwsgi() {
 # Debian's own rules only cover /var/log, and the sites log to /opt/logs
 # logrotate ignores a file that others can write to, hence the mode
 set_up_log_rotation() {
-  install -m 644 -o root -g root "$REPO/logrotate.conf" /etc/logrotate.d/pwika
+  install -m 644 -o root -g root "$REPO/required/logrotate.conf" /etc/logrotate.d/pwika
 }
 
 # the server sends as DOMAIN and signs with DKIM; it takes no mail from outside
