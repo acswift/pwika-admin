@@ -14,10 +14,6 @@ server {
     # or else the default Nginx page will be shown
     server_name url*;
 
-#   # site is asleep
-#   root /opt/sleeping/html;
-#   index index.html;
-
     # directory of site's static elements
     location /static/ {
         root /srv/pwika/folder*;

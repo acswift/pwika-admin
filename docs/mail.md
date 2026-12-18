@@ -2,7 +2,7 @@
 
 Each server sends mail — contact forms, notifications — as `noreply@` its own name, for example `noreply@dns02.pwika.com`. It takes no mail from outside.
 
-[install.sh](install.sh) sets up Postfix and OpenDKIM and makes the DKIM key, using `DOMAIN` as the server's name. What's left is DNS, and telling the sites to send.
+[install.sh](../install.sh) sets up Postfix and OpenDKIM and makes the DKIM key, using `DOMAIN` as the server's name. What's left is DNS, and telling the sites to send.
 
 ## Why Each Server Has Its Own Name
 
@@ -14,7 +14,7 @@ The DKIM **selector** is just a word naming the key: install.sh uses the first p
 
 ## DNS Records
 
-The four records and the reverse DNS are listed in the [README](README.md#dns). Linode only accepts the reverse DNS once the A record resolves.
+The four records and the reverse DNS are listed in [Setting Up a Server](install.md#dns). Linode only accepts the reverse DNS once the A record resolves.
 
 Notes:
 
