@@ -107,7 +107,7 @@ The A record also stops sudo's `unable to resolve host` warning.
 - [mail.md](mail.md): what each DNS record is for, and how to test the mail
 - [static-site.md](static-site.md): serving a few plain files without a Pwika site
 
-Found a bug? Please [open an issue](https://github.com/acswift/pwika-server/issues).
+Found a bug? Please [open an issue](https://github.com/acswift/pwika-server/issues). For a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
