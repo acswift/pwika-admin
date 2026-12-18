@@ -4,7 +4,7 @@
 
 [![lint and test](https://github.com/acswift/pwika-admin/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/acswift/pwika-admin/actions/workflows/lint.yml)
 
-Pwika Admin is a set of command-line tools to manage [Pwika](https://github.com/acswift/pwika) websites on a specific server.
+Pwika Admin is a set of command-line tools that set up a Debian server for [Pwika](https://github.com/acswift/pwika) websites, then create and look after the sites on it.
 
 Creating a new site is as easy as pasting a line from a spreadsheet: the script turns it into a working site, with its own database, HTTPS certificate and logins, then emails the client, in English or French.
 
@@ -16,13 +16,14 @@ Creating a site:
 
 | script | what it does |
 |---|---|
+| `install.sh` | turns a fresh Debian 13 server into a host for Pwika sites |
 | `create.sh` | creates sites, and emails each client their login |
 | `backup.sh` | saves every site's database as JSON |
 | `reset-password.sh` | makes a new password for a site, and emails it to the client |
 | `repair.sh` | puts back the owners and permissions of a site's files |
 | `delete.sh` | deletes sites, and everything that belongs to them |
 
-They share the functions in `lib.sh`. The email is built by `send_signup.py` from the texts in `templates/`, and the configuration files for Django, nginx, uWSGI and rsync are in `required/`.
+They share the functions in `lib.sh`. The email is built by `send_signup.py` from the texts in `templates/`, and the configuration files for Django, nginx, uWSGI, rsync and logrotate are in `required/`.
 
 ## How It's Built
 
@@ -33,13 +34,11 @@ They share the functions in `lib.sh`. The email is built by `send_signup.py` fro
 
 ## Installing
 
-The server has to be set up with [pwika-server](https://github.com/acswift/pwika-server) first.
+First set up the server, as described in [Setting Up a Server](docs/install.md): that also downloads these scripts to `/opt/pwika-admin`.
 
-On the server, as root:
+Then, on the server, as root:
 
 ```bash
-cd /opt
-git clone https://github.com/acswift/pwika-admin.git
 apt install bind9-dnsutils
 echo "REPLY_TO=name@example.com" > /etc/pwika-admin.conf
 ```

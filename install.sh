@@ -7,11 +7,11 @@
 #   EMAIL=name@example.com DOMAIN=example.com ./install.sh
 #
 # EMAIL   used only by certbot: the contact address of the Let's Encrypt account
-# DOMAIN  the server's name, which it sends mail as: noreply@DOMAIN (see mail.md)
+# DOMAIN  the server's name, which it sends mail as: noreply@DOMAIN (see docs/mail.md)
 # CLOUD   how to install Pwika Cloud (optional):
 #           main      the main branch, installed with pip (the default)
 #           maintain  a clone in /opt/pwika-cloud that can be edited and
-#                     pushed (needs a deploy key, see README)
+#                     pushed (needs a deploy key, see docs/install.md)
 #
 # safe to run again after fixing a failure: every step checks first
 
@@ -49,7 +49,7 @@ main() {
   step "pwika cloud" install_cloud
 
   step "done"
-  echo "DKIM record to add to DNS (see mail.md):"
+  echo "DKIM record to add to DNS (see docs/mail.md):"
   echo
   echo "  TXT  $(selector)._domainkey.$DOMAIN"
   echo "  $(dkim_record)"

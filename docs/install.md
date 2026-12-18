@@ -1,10 +1,8 @@
-![Pwika: SVG-based websites built in Adobe Illustrator](images/github_banner.png)
+# Setting Up a Server
 
-# Pwika Server
+[install.sh](../install.sh) turns a fresh Debian 13 server into a host for [Pwika Cloud](https://github.com/acswift/pwika-cloud) sites: nginx, uWSGI, PostgreSQL, HTTPS certificates from Let's Encrypt, a firewall, SFTP and rsync accounts for the sites, and Postfix with DKIM to send mail. It takes about four minutes, and can be run again after fixing a failure.
 
-`install.sh` turns a fresh Debian 13 server into a host for [Pwika Cloud](https://github.com/acswift/pwika-cloud) sites: nginx, uWSGI, PostgreSQL, HTTPS certificates from Let's Encrypt, a firewall, SFTP and rsync accounts for the sites, and Postfix with DKIM to send mail. It takes about four minutes, and can be run again after fixing a failure.
-
-The sites themselves are then created with [pwika-admin](https://github.com/acswift/pwika-admin).
+The sites themselves are then created with [create.sh](../README.md#creating-sites).
 
 ## Initial Build
 
@@ -47,13 +45,13 @@ Set up your Git and bash profiles now, if you use them.
 Clone this repo on the server:
 
 ```bash
-git clone https://github.com/acswift/pwika-server.git /opt/server
+git clone https://github.com/acswift/pwika-admin.git /opt/pwika-admin
 ```
 
-Run [install.sh](install.sh) with its settings:
+Run [install.sh](../install.sh) with its settings:
 
 ```bash
-cd /opt/server
+cd /opt/pwika-admin
 EMAIL=name+server+certbot@example.com DOMAIN=example.com ./install.sh
 reboot
 ```
@@ -106,9 +104,3 @@ The A record also stops sudo's `unable to resolve host` warning.
 
 - [mail.md](mail.md): what each DNS record is for, and how to test the mail
 - [static-site.md](static-site.md): serving a few plain files without a Pwika site
-
-Found a bug? Please [open an issue](https://github.com/acswift/pwika-server/issues). For a security problem, see [SECURITY.md](SECURITY.md).
-
-## License
-
-Copyright (c) Andrew Swift — [GNU AGPL v3](LICENSE) or later.
