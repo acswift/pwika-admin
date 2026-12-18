@@ -19,6 +19,12 @@
 #   a site that already exists is left alone, unless --replace is given:
 #   then it is deleted and built again (its pages and database are lost)
 
+# run it with bash: sourced, its cd and exit would land in your own shell
+[[ ${BASH_SOURCE[0]} == "$0" ]] || {
+  echo "run it with bash, not source" >&2
+  return 1
+}
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 replace=no

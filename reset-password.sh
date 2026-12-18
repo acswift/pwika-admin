@@ -13,6 +13,12 @@
 #   EN or FR is the language of the email; it goes to the address of
 #   the site's Cloud user (the one named after the site's ID)
 
+# run it with bash: sourced, its cd and exit would land in your own shell
+[[ ${BASH_SOURCE[0]} == "$0" ]] || {
+  echo "run it with bash, not source" >&2
+  return 1
+}
+
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 #:::::::::::::::::::::::::::::::::::::::: functionality
